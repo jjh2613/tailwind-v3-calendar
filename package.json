@@ -1,0 +1,16 @@
+{
+  "name": "tw-calendar-workspace",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "pnpm --filter demo dev",
+    "build": "pnpm --filter @tw-calendar/calendar build",
+    "build:demo": "pnpm --filter demo build",
+    "preview": "pnpm --filter demo preview"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.6",
+    "typescript": "^5.3.3"
+  },
+  "packageManager": "pnpm@8.14.0"
+}

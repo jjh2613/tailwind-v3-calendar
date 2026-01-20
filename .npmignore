@@ -1,0 +1,7 @@
+packages/demo
+*.log
+.DS_Store
+node_modules
+.pnpm-store
+.vscode
+.idea

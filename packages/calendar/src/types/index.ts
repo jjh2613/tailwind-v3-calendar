@@ -1,0 +1,176 @@
+export interface CalendarEvent {
+  id: string;
+  title: string;
+  start: Date;
+  end: Date;
+  allDay?: boolean;
+  resourceId?: string;
+  color?: string;
+  backgroundColor?: string;
+  borderColor?: string;
+  textColor?: string;
+  description?: string;
+  [key: string]: any;
+}
+
+export interface CalendarResource {
+  id: string;
+  title: string;
+  color?: string;
+  [key: string]: any;
+}
+
+export interface BaseViewProps {
+  /**
+   * The date to display in the view
+   */
+  date: Date;
+  
+  /**
+   * Array of events to display
+   */
+  events?: CalendarEvent[];
+  
+  /**
+   * Array of resources (for resource views)
+   */
+  resources?: CalendarResource[];
+  
+  /**
+   * Callback when an event is clicked
+   */
+  onEventClick?: (event: CalendarEvent) => void;
+  
+  /**
+   * Callback when a date cell is clicked
+   */
+  onDateClick?: (date: Date, resourceId?: string) => void;
+  
+  /**
+   * Callback when date range changes
+   */
+  onDateRangeChange?: (start: Date, end: Date) => void;
+  
+  /**
+   * Custom class name for the root element
+   */
+  className?: string;
+  
+  /**
+   * Height of the calendar (CSS value)
+   */
+  height?: string | number;
+  
+  /**
+   * Start of week (0 = Sunday, 1 = Monday, etc.)
+   */
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  
+  /**
+   * Locale for date formatting (from date-fns)
+   */
+  locale?: any;
+  
+  /**
+   * Show weekends
+   */
+  showWeekends?: boolean;
+}
+
+export interface MonthViewProps extends BaseViewProps {
+  /**
+   * Show week numbers
+   */
+  showWeekNumbers?: boolean;
+  
+  /**
+   * Fixed week count (always show 6 weeks)
+   */
+  fixedWeekCount?: boolean;
+}
+
+export interface WeekViewProps extends BaseViewProps {
+  /**
+   * Show all day slot
+   */
+  showAllDaySlot?: boolean;
+  
+  /**
+   * Start hour (0-23)
+   */
+  startHour?: number;
+  
+  /**
+   * End hour (0-23)
+   */
+  endHour?: number;
+  
+  /**
+   * Time slot duration in minutes
+   */
+  slotDuration?: number;
+}
+
+export interface DayViewProps extends BaseViewProps {
+  /**
+   * Show all day slot
+   */
+  showAllDaySlot?: boolean;
+  
+  /**
+   * Start hour (0-23)
+   */
+  startHour?: number;
+  
+  /**
+   * End hour (0-23)
+   */
+  endHour?: number;
+  
+  /**
+   * Time slot duration in minutes
+   */
+  slotDuration?: number;
+}
+
+export interface ResourceDayViewProps extends BaseViewProps {
+  /**
+   * Required: Resources must be provided for resource view
+   */
+  resources: CalendarResource[];
+  
+  /**
+   * Show all day slot
+   */
+  showAllDaySlot?: boolean;
+  
+  /**
+   * Start hour (0-23)
+   */
+  startHour?: number;
+  
+  /**
+   * End hour (0-23)
+   */
+  endHour?: number;
+  
+  /**
+   * Time slot duration in minutes
+   */
+  slotDuration?: number;
+}
+
+export interface DateRange {
+  start: Date;
+  end: Date;
+}
+
+export interface TimeSlot {
+  start: Date;
+  end: Date;
+  hour: number;
+  minute: number;
+}
+
+// Locale type from date-fns
+export type { Locale } from 'date-fns';

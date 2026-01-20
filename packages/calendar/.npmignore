@@ -1,0 +1,8 @@
+src
+tsconfig.json
+vite.config.ts
+tailwind.config.js
+postcss.config.js
+*.log
+.DS_Store
+node_modules
