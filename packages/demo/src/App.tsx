@@ -7,6 +7,7 @@ import {
   type CalendarEvent,
   type MonthViewComponents,
   type WeekViewComponents,
+  type DayViewComponents,
 } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 import { sampleEvents } from './data/sampleEvents';
@@ -22,6 +23,9 @@ import {
   CustomWeekViewDayHeader,
   CustomWeekTimedEvent,
   CustomTimeLabel,
+  CustomDayAllDayEvent,
+  CustomDayTimedEvent,
+  CustomDayTimeLabel,
 } from './components/CustomComponents';
 
 type ViewType = 'month' | 'week' | 'day' | 'resource';
@@ -38,6 +42,10 @@ interface CustomizationState {
   useCustomWeekViewDayHeader: boolean;
   useCustomWeekViewTimedEvent: boolean;
   useCustomTimeLabel: boolean;
+  // DayView
+  useCustomDayAllDayEvent: boolean;
+  useCustomDayTimedEvent: boolean;
+  useCustomDayTimeLabel: boolean;
 }
 
 function App() {
@@ -58,6 +66,10 @@ function App() {
     useCustomWeekViewDayHeader: false,
     useCustomWeekViewTimedEvent: false,
     useCustomTimeLabel: false,
+    // DayView
+    useCustomDayAllDayEvent: false,
+    useCustomDayTimedEvent: false,
+    useCustomDayTimeLabel: false,
   });
 
   // Build custom components object based on current customizations
@@ -106,6 +118,23 @@ function App() {
     return components;
   }, [customizations]);
 
+  // Build DayView custom components
+  const dayViewCustomComponents: DayViewComponents = useMemo(() => {
+    const components: DayViewComponents = {};
+
+    if (customizations.useCustomDayAllDayEvent) {
+      components.AllDayEvent = CustomDayAllDayEvent;
+    }
+    if (customizations.useCustomDayTimedEvent) {
+      components.TimedEvent = CustomDayTimedEvent;
+    }
+    if (customizations.useCustomDayTimeLabel) {
+      components.TimeLabel = CustomDayTimeLabel;
+    }
+
+    return components;
+  }, [customizations]);
+
   const handleEventClick = (event: CalendarEvent) => {
     alert(`Event clicked: ${event.title}\n${event.description || ''}`);
   };
@@ -134,6 +163,10 @@ function App() {
       useCustomWeekViewDayHeader: false,
       useCustomWeekViewTimedEvent: false,
       useCustomTimeLabel: false,
+      // DayView
+      useCustomDayAllDayEvent: false,
+      useCustomDayTimedEvent: false,
+      useCustomDayTimeLabel: false,
     });
   };
 
@@ -150,6 +183,10 @@ function App() {
       useCustomWeekViewDayHeader: true,
       useCustomWeekViewTimedEvent: true,
       useCustomTimeLabel: true,
+      // DayView
+      useCustomDayAllDayEvent: true,
+      useCustomDayTimedEvent: true,
+      useCustomDayTimeLabel: true,
     });
   };
 
@@ -316,6 +353,7 @@ function App() {
                         icon: '⏱️',
                       },
                       { key: 'useCustomTimeLabel' as const, label: 'Time Label', icon: '🕐' },
+                      { key: 'useCustomAllDayEventBar' as const, label: 'All Day Event', icon: '📊' },
                     ].map(({ key, label, icon }) => (
                       <label
                         key={key}
@@ -342,8 +380,45 @@ function App() {
                 </div>
               )}
 
+              {/* DayView Customizations */}
+              {currentView === 'day' && (
+                <div className="mb-4">
+                  <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-200">
+                    📅 DayView Components
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { key: 'useCustomDayAllDayEvent' as const, label: 'All Day Event', icon: '📊' },
+                      { key: 'useCustomDayTimedEvent' as const, label: 'Timed Event', icon: '⏰' },
+                      { key: 'useCustomDayTimeLabel' as const, label: 'Time Label', icon: '🕐' },
+                    ].map(({ key, label, icon }) => (
+                      <label
+                        key={key}
+                        className={`
+                            flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
+                            transition-all duration-200
+                            ${customizations[key]
+                            ? 'bg-green-100 dark:bg-green-900 border-2 border-green-500 shadow-md'
+                            : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-green-300'
+                          }
+                          `}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={customizations[key]}
+                          onChange={() => toggleCustomization(key)}
+                          className="w-5 h-5 rounded cursor-pointer"
+                        />
+                        <span className="text-xl">{icon}</span>
+                        <span className="font-medium text-sm">{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Show controls only if there are customizations for current view */}
-              {(currentView === 'month' || currentView === 'week') && (
+              {(currentView === 'month' || currentView === 'week' || currentView === 'day') && (
                 <div className="flex gap-2">
                   <button
                     onClick={enableAllCustomizations}
@@ -371,13 +446,20 @@ function App() {
                           customizations.useCustomMoreIndicator,
                         ].filter(Boolean).length
                         } / 6`
-                        : `${[
-                          customizations.useCustomWeekViewDayHeader,
-                          customizations.useCustomWeekViewTimedEvent,
-                          customizations.useCustomTimeLabel,
-                          customizations.useCustomAllDayEventBar,
-                        ].filter(Boolean).length
-                        } / 4`}
+                        : currentView === 'week'
+                          ? `${[
+                            customizations.useCustomWeekViewDayHeader,
+                            customizations.useCustomWeekViewTimedEvent,
+                            customizations.useCustomTimeLabel,
+                            customizations.useCustomAllDayEventBar,
+                          ].filter(Boolean).length
+                          } / 4`
+                          : `${[
+                            customizations.useCustomDayAllDayEvent,
+                            customizations.useCustomDayTimedEvent,
+                            customizations.useCustomDayTimeLabel,
+                          ].filter(Boolean).length
+                          } / 3`}
                     </span>
                   </div>
                 </div>
@@ -493,6 +575,7 @@ function App() {
               startHour={8}
               endHour={18}
               slotDuration={30}
+              components={dayViewCustomComponents}
             />
           )}
 

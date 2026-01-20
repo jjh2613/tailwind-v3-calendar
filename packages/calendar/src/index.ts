@@ -29,6 +29,7 @@ export type {
   WeekDayHeaderPropsForWeek,
   TimedEventProps,
   TimeLabelProps,
+  DayViewComponents,
 } from './types';
 
 // Hooks

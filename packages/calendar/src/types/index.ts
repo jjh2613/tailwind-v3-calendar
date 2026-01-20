@@ -195,6 +195,13 @@ export interface WeekViewProps extends BaseViewProps {
   components?: WeekViewComponents;
 }
 
+// DayView component types
+export interface DayViewComponents {
+  AllDayEvent?: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void }>;
+  TimedEvent?: React.ComponentType<TimedEventProps>;
+  TimeLabel?: React.ComponentType<TimeLabelProps>;
+}
+
 export interface DayViewProps extends BaseViewProps {
   /**
    * Show all day slot
@@ -215,6 +222,11 @@ export interface DayViewProps extends BaseViewProps {
    * Time slot duration in minutes
    */
   slotDuration?: number;
+
+  /**
+   * Custom components for rendering
+   */
+  components?: DayViewComponents;
 }
 
 export interface ResourceDayViewProps extends BaseViewProps {

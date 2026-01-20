@@ -1,7 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { format } from 'date-fns';
 import type { ResourceDayViewProps } from '@/types';
-import { getDayDateRange, generateTimeSlots, isDateToday } from '@/core/date/utils';
+import { getDayDateRange, generateTimeSlots } from '@/core/date/utils';
 import { getEventsForDay, getTimedEvents, getAllDayEvents } from '@/core/events/utils';
 import { groupEventsByResource } from '@/core/resources/utils';
 import { useCalendarEvents } from '@/hooks/useCalendarEvents';
@@ -18,7 +18,6 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
   onDateRangeChange,
   className,
   height,
-  locale,
   showAllDaySlot = true,
   startHour = 0,
   endHour = 24,
@@ -48,12 +47,6 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
 
   return (
     <div className={cn('tw-calendar tw-calendar-resource-day', className)} style={{ height }}>
-      {/* Header */}
-      <div className="border-b border-border mb-2 pb-2">
-        <h2 className="text-2xl font-bold">{format(date, 'EEEE, MMMM d, yyyy', { locale })}</h2>
-        {isDateToday(date) && <p className="text-sm text-muted-foreground">Today</p>}
-      </div>
-
       {/* Resource columns */}
       <div className="overflow-auto">
         <div className="flex">

@@ -12,6 +12,11 @@ import type {
   TimeLabelProps,
 } from '@tw-calendar/calendar';
 
+// Helper function for conditional classes
+function cn(...classes: (string | boolean | undefined)[]) {
+  return classes.filter(Boolean).join(' ');
+}
+
 // Custom Week Day Header - Highlight weekends
 export const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, dayIndex, isLastCol }) => {
   const isWeekend = dayIndex === 0 || dayIndex === 6;
@@ -263,3 +268,85 @@ export const CustomTimeLabel: React.FC<TimeLabelProps> = ({ time }) => {
     </div>
   );
 };
+
+// ============================================
+// DayView Custom Components
+// ============================================
+
+// Custom All Day Event for DayView - Full width card style
+export const CustomDayAllDayEvent: React.FC<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void }> = ({
+  event,
+  onClick,
+}) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClick?.(event);
+  };
+
+  const style: React.CSSProperties = {
+    backgroundColor: event.backgroundColor || event.color || '#3b82f6',
+    borderColor: event.borderColor || event.color || '#2563eb',
+    color: event.textColor || '#ffffff',
+  };
+
+  return (
+    <div
+      className="px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-lg border-l-4"
+      style={style}
+      onClick={handleClick}
+    >
+      <div className="font-semibold text-sm">{event.title}</div>
+      {event.description && (
+        <div className="text-xs opacity-90 mt-1">{event.description}</div>
+      )}
+    </div>
+  );
+};
+
+// Custom Timed Event for DayView - Same as WeekView
+export const CustomDayTimedEvent: React.FC<TimedEventProps> = ({ event, onClick, height }) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClick?.(event);
+  };
+
+  const style: React.CSSProperties = {
+    backgroundColor: event.backgroundColor || event.color || '#3b82f6',
+    borderLeftColor: event.borderColor || event.color || '#2563eb',
+    color: event.textColor || '#ffffff',
+  };
+
+  const useVerticalLayout = height !== undefined && height >= 40;
+
+  return (
+    <div
+      className={cn(
+        'rounded-lg px-2 py-1 text-xs cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md',
+        'border-l-4',
+        useVerticalLayout
+          ? 'flex flex-col justify-start gap-0.5 h-full'
+          : 'h-5 flex items-center truncate',
+        'overflow-hidden',
+      )}
+      style={style}
+      onClick={handleClick}
+      title={event.title}
+    >
+      {useVerticalLayout && (
+        <span className="font-semibold text-[0.6rem] opacity-80">
+          {format(event.start, 'HH:mm')} - {format(event.end, 'HH:mm')}
+        </span>
+      )}
+      <span className={cn('font-medium', useVerticalLayout ? 'line-clamp-2' : 'truncate')}>
+        {event.title}
+      </span>
+    </div>
+  );
+};
+
+// Custom Time Label for DayView - Bold style
+export const CustomDayTimeLabel: React.FC<TimeLabelProps> = ({ time }) => (
+  <div className="border-t border-border min-h-[40px] text-xs font-bold text-purple-600 dark:text-purple-400 p-2 text-right">
+    {time}
+  </div>
+);
