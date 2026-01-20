@@ -1,4 +1,4 @@
-import { addDays, addHours, setHours, setMinutes, startOfDay } from 'date-fns';
+import { addDays, setHours, setMinutes, startOfDay } from 'date-fns';
 import type { CalendarEvent } from '@tw-calendar/calendar';
 
 const today = new Date();

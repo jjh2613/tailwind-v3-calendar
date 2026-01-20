@@ -24,7 +24,7 @@ export const TimeGrid: React.FC<TimeGridProps> = ({
       {timeSlots.map((slot, index) => (
         <div
           key={index}
-          className="tw-calendar-time-slot flex hover:bg-accent/30 transition-colors"
+          className="border-t border-border min-h-[40px] flex hover:bg-accent/30 transition-colors"
           onClick={() => onSlotClick?.(slot.start)}
         >
           <div className="w-16 flex-shrink-0 text-xs text-muted-foreground p-2 text-right">

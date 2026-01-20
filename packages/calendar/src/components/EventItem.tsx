@@ -30,8 +30,8 @@ export const EventItem: React.FC<EventItemProps> = ({
   return (
     <div
       className={cn(
-        'tw-calendar-event',
-        'border-l-2 h-5 flex items-center', // Fixed height
+        'rounded px-1.5 py-0.5 text-xs truncate cursor-pointer transition-opacity hover:opacity-80',
+        'border-l-2 h-5 flex items-center',
         className
       )}
       style={style}

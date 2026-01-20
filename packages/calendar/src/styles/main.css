@@ -35,22 +35,6 @@
 
 @layer components {
   .tw-calendar {
-    @apply bg-background text-foreground border border-border;
-  }
-
-  .tw-calendar-event {
-    @apply rounded px-1.5 py-0.5 text-xs truncate cursor-pointer transition-opacity hover:opacity-80;
-  }
-
-  .tw-calendar-day-header {
-    @apply text-sm font-medium text-muted-foreground p-2;
-  }
-
-  .tw-calendar-time-slot {
-    @apply border-t border-border min-h-[40px];
-  }
-
-  .tw-calendar-resource-header {
-    @apply border-b border-r border-border p-3 font-medium;
+    @apply bg-background text-foreground;
   }
 }

@@ -70,14 +70,14 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
         <div className="flex">
           {/* Time labels column */}
           <div className="flex-shrink-0 w-16 border-r border-border">
-            <div className="tw-calendar-resource-header h-12"></div>
+            <div className="border-b border-r border-border p-3 font-medium h-12"></div>
             {showAllDaySlot && (
               <div className="border-b border-border h-20"></div>
             )}
             {timeSlots.map((slot, index) => (
               <div
                 key={index}
-                className="tw-calendar-time-slot text-xs text-muted-foreground p-2 text-right border-t border-border"
+                className="border-t border-border min-h-[40px] text-xs text-muted-foreground p-2 text-right"
               >
                 {slot.minute === 0 && format(slot.start, 'HH:mm')}
               </div>
@@ -96,7 +96,7 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
                 className="flex-1 min-w-[200px] border-r border-border"
               >
                 {/* Resource header */}
-                <div className="tw-calendar-resource-header h-12 flex items-center justify-center">
+                <div className="border-b border-r border-border p-3 font-medium h-12 flex items-center justify-center">
                   {resource.title}
                 </div>
 

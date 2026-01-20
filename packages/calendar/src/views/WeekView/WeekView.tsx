@@ -75,7 +75,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
           <div
             key={index}
             className={cn(
-              'tw-calendar-day-header text-center py-2',
+              'text-sm font-medium text-muted-foreground p-2 text-center',
               isDateToday(day) && 'bg-primary/10'
             )}
           >

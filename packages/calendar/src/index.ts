@@ -19,6 +19,12 @@ export type {
   DateRange,
   TimeSlot,
   Locale,
+  WeekDayHeaderProps,
+  DateHeaderProps,
+  AllDayEventBarProps,
+  MoreIndicatorProps,
+  DayCellProps,
+  MonthViewComponents,
 } from './types';
 
 // Hooks

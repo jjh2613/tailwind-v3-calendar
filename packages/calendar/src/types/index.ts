@@ -77,6 +77,49 @@ export interface BaseViewProps {
   showWeekends?: boolean;
 }
 
+export interface DateHeaderProps {
+  date: Date;
+  isToday: boolean;
+  isCurrentMonth: boolean;
+  onClick?: () => void;
+}
+
+export interface AllDayEventBarProps {
+  event: CalendarEvent;
+  span: number;
+  endsInWeek: boolean;
+  width: string;
+  onClick?: (event: CalendarEvent) => void;
+}
+
+export interface MoreIndicatorProps {
+  count: number;
+  onClick?: () => void;
+}
+
+export interface DayCellProps {
+  date: Date;
+  isToday: boolean;
+  isCurrentMonth: boolean;
+  isLastCol: boolean;
+  children: React.ReactNode;
+}
+
+export interface WeekDayHeaderProps {
+  day: string;
+  dayIndex: number;
+  isLastCol: boolean;
+}
+
+export interface MonthViewComponents {
+  WeekDayHeader?: React.ComponentType<WeekDayHeaderProps>;
+  DateHeader?: React.ComponentType<DateHeaderProps>;
+  AllDayEventBar?: React.ComponentType<AllDayEventBarProps>;
+  TimedEvent?: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void; showTime?: boolean }>;
+  MoreIndicator?: React.ComponentType<MoreIndicatorProps>;
+  DayCell?: React.ComponentType<DayCellProps>;
+}
+
 export interface MonthViewProps extends BaseViewProps {
   /**
    * Show week numbers
@@ -87,6 +130,11 @@ export interface MonthViewProps extends BaseViewProps {
    * Fixed week count (always show 6 weeks)
    */
   fixedWeekCount?: boolean;
+  
+  /**
+   * Custom components for rendering
+   */
+  components?: MonthViewComponents;
 }
 
 export interface WeekViewProps extends BaseViewProps {

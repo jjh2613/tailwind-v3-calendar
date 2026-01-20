@@ -1,7 +1,7 @@
-import React, { useMemo, useEffect } from 'react';
-import { format, startOfDay, differenceInCalendarDays, endOfDay, min, max } from 'date-fns';
+import React, { useMemo, useEffect, useState } from 'react';
+import { startOfDay, differenceInCalendarDays, endOfDay, min, max } from 'date-fns';
 import { useMeasure } from 'react-use';
-import type { MonthViewProps, CalendarEvent } from '@/types';
+import type { MonthViewProps, CalendarEvent, DateHeaderProps, AllDayEventBarProps, MoreIndicatorProps, DayCellProps, WeekDayHeaderProps } from '@/types';
 import {
   getMonthViewDays,
   getMonthDateRange,
@@ -13,6 +13,115 @@ import { getTimedEvents, getAllDayEvents } from '@/core/events/utils';
 import { useCalendarEvents } from '@/hooks/useCalendarEvents';
 import { cn } from '@/utils/cn';
 import { EventItem } from '@/components/EventItem';
+
+// Hook to detect mobile breakpoint
+const useIsMobile = () => {
+  const [isMobile, setIsMobile] = useState(false);
+  
+  useEffect(() => {
+    // Check if window is defined (SSR safety)
+    if (typeof window === 'undefined') return;
+    
+    const mediaQuery = window.matchMedia('(max-width: 768px)');
+    setIsMobile(mediaQuery.matches);
+    
+    const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
+    mediaQuery.addEventListener('change', handler);
+    
+    return () => mediaQuery.removeEventListener('change', handler);
+  }, []);
+  
+  return isMobile;
+};
+
+// Default components
+const DefaultWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, isLastCol }) => (
+  <div 
+    className={cn(
+      'text-sm font-medium text-muted-foreground p-2 text-center border-r border-b border-border',
+      isLastCol && 'border-r-0'
+    )}
+  >
+    {day}
+  </div>
+);
+
+const DefaultDateHeader: React.FC<DateHeaderProps> = ({ date, isToday, isCurrentMonth, onClick }) => (
+  <div
+    className={cn(
+      'h-8 px-2 py-1 flex items-center justify-end cursor-pointer hover:bg-accent/30 transition-colors border-border',
+      !isCurrentMonth && 'text-muted-foreground'
+    )}
+    onClick={onClick}
+  >
+    <div
+      className={cn(
+        'text-sm font-medium',
+        isToday &&
+          'w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground'
+      )}
+    >
+      {date.getDate()}
+    </div>
+  </div>
+);
+
+const DefaultAllDayEventBar: React.FC<AllDayEventBarProps> = ({ event, width, endsInWeek, onClick }) => {
+  const roundedClass = endsInWeek ? 'rounded' : 'rounded-l';
+  
+  return (
+    <div
+      className="h-5 flex cursor-pointer overflow-visible relative"
+      style={{ 
+        width,
+        minWidth: width,
+        zIndex: 10,
+      }}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.(event);
+      }}
+    >
+      <div
+        className={cn(
+          'h-full w-full px-2 text-xs font-medium truncate',
+          'bg-primary/90 text-primary-foreground border-primary flex flex-row items-center',
+          roundedClass
+        )}
+        style={{ backgroundColor: event.color }}
+      >
+        {event.title}
+      </div>
+    </div>
+  );
+};
+
+const DefaultMoreIndicator: React.FC<MoreIndicatorProps> = ({ count, onClick }) => (
+  <div 
+    className="text-xs text-muted-foreground font-medium cursor-pointer hover:bg-accent/30 px-1"
+    onClick={onClick}
+  >
+    +{count} more
+  </div>
+);
+
+const DefaultDayCell: React.FC<DayCellProps> = ({ 
+  isToday, 
+  isCurrentMonth, 
+  isLastCol, 
+  children 
+}) => (
+  <div
+    className={cn(
+      'border-r border-b border-border flex flex-col overflow-visible h-full',
+      isLastCol && 'border-r-0',
+      !isCurrentMonth && 'bg-muted/30',
+      isToday && 'bg-primary/5'
+    )}
+  >
+    {children}
+  </div>
+);
 
 type EventWithLayout = {
   event: CalendarEvent;
@@ -32,6 +141,11 @@ interface WeekRowProps {
   onDateClick?: (date: Date) => void;
   onEventClick?: (event: CalendarEvent) => void;
   MAX_VISIBLE_EVENTS: number;
+  DateHeader: React.ComponentType<DateHeaderProps>;
+  AllDayEventBar: React.ComponentType<AllDayEventBarProps>;
+  TimedEvent: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void; showTime?: boolean }>;
+  MoreIndicator: React.ComponentType<MoreIndicatorProps>;
+  DayCell: React.ComponentType<DayCellProps>;
 }
 
 const WeekRow: React.FC<WeekRowProps> = ({
@@ -45,11 +159,17 @@ const WeekRow: React.FC<WeekRowProps> = ({
   onDateClick,
   onEventClick,
   MAX_VISIBLE_EVENTS,
+  DateHeader,
+  AllDayEventBar,
+  TimedEvent,
+  MoreIndicator,
+  DayCell,
 }) => {
   const [cellRef, { width: cellWidth }] = useMeasure<HTMLDivElement>();
+  const isMobile = useIsMobile();
 
   return (
-    <div className={cn('grid', gridCols)}>
+    <div className={cn('grid h-full overflow-visible', gridCols)}>
       {week.map((day, dayIndex) => {
         const dateKey = startOfDay(day).toISOString();
         const isCurrentMonth = isDateInMonth(day, date);
@@ -75,104 +195,75 @@ const WeekRow: React.FC<WeekRowProps> = ({
         const totalHiddenCount = hiddenAllDayCount + hiddenTimedCount;
 
         return (
-          <div
-            key={dayIndex}
-            ref={dayIndex === 0 ? cellRef : undefined}
-            className={cn(
-              'border-r border-b border-border flex flex-col overflow-visible',
-              isLastCol && 'border-r-0',
-              !isCurrentMonth && 'bg-muted/30',
-              isToday && 'bg-primary/5'
-            )}
-          >
-            {/* Date header */}
-            <div
-              className={cn(
-                'h-8 px-2 py-1 flex items-center justify-start cursor-pointer hover:bg-accent/30 transition-colors border-b border-border',
-                !isCurrentMonth && 'text-muted-foreground'
-              )}
-              onClick={() => onDateClick?.(day)}
+          <div key={dayIndex} ref={dayIndex === 0 ? cellRef : undefined} className="h-full">
+            <DayCell
+              date={day}
+              isToday={isToday}
+              isCurrentMonth={isCurrentMonth}
+              isLastCol={isLastCol}
             >
-              <div
-                className={cn(
-                  'text-sm font-medium',
-                  isToday &&
-                    'w-6 h-6 flex items-center justify-center rounded-full bg-primary text-primary-foreground'
-                )}
-              >
-                {day.getDate()}
-              </div>
-            </div>
+              {/* Date header */}
+              <DateHeader 
+                date={day}
+                isToday={isToday}
+                isCurrentMonth={isCurrentMonth}
+                onClick={() => onDateClick?.(day)}
+              />
 
-            {/* Events area */}
-            <div className="p-2 min-h-[120px] flex-1 space-y-1 overflow-visible">
-              {/* All-day events - render by row to prevent overlaps */}
-              {Array.from({ length: visibleAllDayRows }, (_, rowIdx) => {
-                const layoutInRow = visibleLayouts.find(layout => layout.row === rowIdx);
-                
-                if (!layoutInRow) {
-                  // Empty row placeholder
-                  return <div key={`empty-${rowIdx}`} className="h-5" />;
-                }
+              {/* Events area */}
+              <div className="p-1 md:p-2 flex-1 space-y-1 overflow-visible">
+                {/* All-day events - render by row to prevent overlaps */}
+                {Array.from({ length: visibleAllDayRows }, (_, rowIdx) => {
+                  const layoutInRow = visibleLayouts.find(layout => layout.row === rowIdx);
+                  
+                  if (!layoutInRow) {
+                    // Empty row placeholder
+                    return <div key={`empty-${rowIdx}`} className="h-5" />;
+                  }
 
-                const { event } = layoutInRow;
-                const span = calculateEventSpanInWeek(event, day, week);
-                // p-2 = 8px
-                // If event continues to next week (줄바꿈 있음): subtract p-2 (8px) - right padding only
-                // If event ends in this week (줄바꿈 없음): subtract p-2 * 2 (16px) - both left and right padding
-                const endsInWeek = layoutInRow.endDayIndex < week.length - 1;
-                const paddingAdjustment = endsInWeek ? 16 : 8; // p-2*2 or p-2
-                const widthPx = cellWidth > 0 ? (span * cellWidth - paddingAdjustment) : 0;
-                // Rounded corners: if ends in week, fully rounded; if continues to next week, only left rounded
-                const roundedClass = endsInWeek ? 'rounded' : 'rounded-l';
+                  const { event } = layoutInRow;
+                  const span = calculateEventSpanInWeek(event, day, week);
+                  // p-1 (mobile) = 4px, md:p-2 (desktop) = 8px
+                  // Dynamically adjust padding based on screen size
+                  const endsInWeek = layoutInRow.endDayIndex < week.length - 1;
+                  const basePadding = isMobile ? 4 : 8; // p-1 or p-2
+                  // If event continues to next week (줄바꿈 있음): subtract right padding only
+                  // If event ends in this week (줄바꿈 없음): subtract both left and right padding
+                  const paddingAdjustment = endsInWeek ? basePadding * 2 : basePadding;
+                  const widthPx = cellWidth > 0 ? (span * cellWidth - paddingAdjustment) : 0;
+                  const width = widthPx > 0 ? `${widthPx}px` : `${span * 100}%`;
 
-                return (
-                  <div
+                  return (
+                    <AllDayEventBar
+                      key={event.id}
+                      event={event}
+                      span={span}
+                      endsInWeek={endsInWeek}
+                      width={width}
+                      onClick={onEventClick}
+                    />
+                  );
+                })}
+
+                {/* Timed events */}
+                {visibleTimedEvents.map((event) => (
+                  <TimedEvent
                     key={event.id}
-                    className="h-5 flex cursor-pointer overflow-visible"
-                    style={{ 
-                      width: widthPx > 0 ? `${widthPx}px` : `${span * 100}%`,
-                      minWidth: widthPx > 0 ? `${widthPx}px` : `${span * 100}%`,
-                    }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEventClick?.(event);
-                    }}
-                  >
-                    <div
-                      className={cn(
-                        'h-full w-full px-2 text-xs font-medium truncate',
-                        'bg-primary/90 text-primary-foreground border-primary flex flex-row items-center',
-                        roundedClass
-                      )}
-                      style={{ backgroundColor: event.color }}
-                    >
-                      {event.title}
-                    </div>
-                  </div>
-                );
-              })}
+                    event={event}
+                    onClick={onEventClick}
+                    showTime={true}
+                  />
+                ))}
 
-              {/* Timed events */}
-              {visibleTimedEvents.map((event) => (
-                <EventItem
-                  key={event.id}
-                  event={event}
-                  onClick={onEventClick}
-                  showTime={true}
-                />
-              ))}
-
-              {/* "+X more" indicator */}
-              {totalHiddenCount > 0 && (
-                <div 
-                  className="text-xs text-muted-foreground font-medium cursor-pointer hover:bg-accent/30 px-1"
-                  onClick={() => onDateClick?.(day)}
-                >
-                  +{totalHiddenCount} more
-                </div>
-              )}
-            </div>
+                {/* "+X more" indicator */}
+                {totalHiddenCount > 0 && (
+                  <MoreIndicator
+                    count={totalHiddenCount}
+                    onClick={() => onDateClick?.(day)}
+                  />
+                )}
+              </div>
+            </DayCell>
           </div>
         );
       })}
@@ -191,7 +282,15 @@ export const MonthView: React.FC<MonthViewProps> = ({
   weekStartsOn = 0,
   locale,
   showWeekends = true,
+  components,
 }) => {
+  // Use custom components or defaults
+  const WeekDayHeader = components?.WeekDayHeader ?? DefaultWeekDayHeader;
+  const DateHeader = components?.DateHeader ?? DefaultDateHeader;
+  const AllDayEventBar = components?.AllDayEventBar ?? DefaultAllDayEventBar;
+  const TimedEvent = components?.TimedEvent ?? EventItem;
+  const MoreIndicator = components?.MoreIndicator ?? DefaultMoreIndicator;
+  const DayCell = components?.DayCell ?? DefaultDayCell;
   const dateRange = useMemo(() => {
     return getMonthDateRange(date, weekStartsOn);
   }, [date, weekStartsOn]);
@@ -372,30 +471,20 @@ export const MonthView: React.FC<MonthViewProps> = ({
       className={cn('tw-calendar tw-calendar-month', className)}
       style={{ height }}
     >
-      {/* Header */}
-      <div className="border-b border-border mb-2 pb-2">
-        <h2 className="text-2xl font-bold">
-          {format(date, 'MMMM yyyy', { locale })}
-        </h2>
-      </div>
-
       {/* Week day headers */}
       <div className={cn('grid', gridCols)}>
         {weekDays.map((day, index) => (
-          <div 
-            key={index} 
-            className={cn(
-              'tw-calendar-day-header text-center border-r border-b border-border',
-              index === weekDays.length - 1 && 'border-r-0'
-            )}
-          >
-            {day}
-          </div>
+          <WeekDayHeader
+            key={index}
+            day={day}
+            dayIndex={index}
+            isLastCol={index === weekDays.length - 1}
+          />
         ))}
       </div>
 
       {/* Calendar grid */}
-      <div className="flex-1 overflow-auto">
+      <div className="flex-1 overflow-auto grid" style={{ gridAutoRows: '1fr' }}>
         {weeks.map((week, weekIndex) => {
           const weekLayouts = eventLayoutsByWeek.get(weekIndex) || [];
           const maxRow = weekLayouts.reduce((max, layout) => Math.max(max, layout.row), -1);
@@ -413,6 +502,11 @@ export const MonthView: React.FC<MonthViewProps> = ({
             onDateClick={onDateClick}
             onEventClick={onEventClick}
             MAX_VISIBLE_EVENTS={MAX_VISIBLE_EVENTS}
+            DateHeader={DateHeader}
+            AllDayEventBar={AllDayEventBar}
+            TimedEvent={TimedEvent}
+            MoreIndicator={MoreIndicator}
+            DayCell={DayCell}
           />;
         })}
       </div>

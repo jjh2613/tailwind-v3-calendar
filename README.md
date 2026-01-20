@@ -83,9 +83,11 @@ This imports the CSS variables and base styles. Alternatively, you can copy thes
 ## Quick Start
 
 ```tsx
+import { useState } from 'react';
 import { MonthView } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 import type { CalendarEvent } from '@tw-calendar/calendar';
+import { format, addMonths, subMonths } from 'date-fns';
 
 const events: CalendarEvent[] = [
   {
@@ -98,13 +100,29 @@ const events: CalendarEvent[] = [
 ];
 
 function App() {
+  const [currentDate, setCurrentDate] = useState(new Date());
+
   return (
-    <MonthView
-      date={new Date()}
-      events={events}
-      onEventClick={(event) => console.log(event)}
-      onDateClick={(date) => console.log(date)}
-    />
+    <div>
+      {/* Month Header - you control navigation */}
+      <div className="flex items-center justify-between mb-4">
+        <button onClick={() => setCurrentDate(subMonths(currentDate, 1))}>
+          Previous
+        </button>
+        <h2>{format(currentDate, 'MMMM yyyy')}</h2>
+        <button onClick={() => setCurrentDate(addMonths(currentDate, 1))}>
+          Next
+        </button>
+      </div>
+
+      {/* Calendar */}
+      <MonthView
+        date={currentDate}
+        events={events}
+        onEventClick={(event) => console.log(event)}
+        onDateClick={(date) => console.log(date)}
+      />
+    </div>
   );
 }
 ```
@@ -123,11 +141,17 @@ import { MonthView } from '@tw-calendar/calendar';
   events={events}
   onEventClick={handleEventClick}
   onDateClick={handleDateClick}
-  weekStartsOn={0}
+  weekStartsOn={0} // 0 = Sunday (default), 1 = Monday
   showWeekends={true}
   showWeekNumbers={false}
 />
 ```
+
+**Props:**
+- `weekStartsOn`: `0` (Sunday) or `1` (Monday) - Configure which day starts the week
+- `showWeekends`: `boolean` - Show/hide weekend columns
+- `showWeekNumbers`: `boolean` - Show/hide week numbers
+- `components`: Custom component overrides (see [Customization Guide](./CUSTOMIZATION.md))
 
 ### WeekView
 

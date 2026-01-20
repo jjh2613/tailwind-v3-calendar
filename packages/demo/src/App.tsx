@@ -1,22 +1,76 @@
-import React, { useState } from 'react';
+import { useState, useMemo } from 'react';
 import {
   MonthView,
   WeekView,
   DayView,
   ResourceDayView,
   type CalendarEvent,
+  type MonthViewComponents,
 } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 import { sampleEvents } from './data/sampleEvents';
 import { sampleResources } from './data/sampleResources';
-import { addMonths, addWeeks, addDays, subMonths, subWeeks, subDays } from 'date-fns';
+import { addMonths, addWeeks, addDays, subMonths, subWeeks, subDays, format } from 'date-fns';
+import {
+  CustomWeekDayHeader,
+  CustomDayCell,
+  CustomDateHeader,
+  CustomAllDayEventBar,
+  CustomTimedEvent,
+  CustomMoreIndicator,
+} from './components/CustomComponents';
 
 type ViewType = 'month' | 'week' | 'day' | 'resource';
+
+interface CustomizationState {
+  useCustomWeekDayHeader: boolean;
+  useCustomDayCell: boolean;
+  useCustomDateHeader: boolean;
+  useCustomAllDayEventBar: boolean;
+  useCustomTimedEvent: boolean;
+  useCustomMoreIndicator: boolean;
+}
 
 function App() {
   const [currentView, setCurrentView] = useState<ViewType>('month');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [showCustomizationPanel, setShowCustomizationPanel] = useState(true);
+  
+  const [customizations, setCustomizations] = useState<CustomizationState>({
+    useCustomWeekDayHeader: false,
+    useCustomDayCell: false,
+    useCustomDateHeader: false,
+    useCustomAllDayEventBar: false,
+    useCustomTimedEvent: false,
+    useCustomMoreIndicator: false,
+  });
+
+  // Build custom components object based on current customizations
+  const customComponents: MonthViewComponents = useMemo(() => {
+    const components: MonthViewComponents = {};
+    
+    if (customizations.useCustomWeekDayHeader) {
+      components.WeekDayHeader = CustomWeekDayHeader;
+    }
+    if (customizations.useCustomDayCell) {
+      components.DayCell = CustomDayCell;
+    }
+    if (customizations.useCustomDateHeader) {
+      components.DateHeader = CustomDateHeader;
+    }
+    if (customizations.useCustomAllDayEventBar) {
+      components.AllDayEventBar = CustomAllDayEventBar;
+    }
+    if (customizations.useCustomTimedEvent) {
+      components.TimedEvent = CustomTimedEvent;
+    }
+    if (customizations.useCustomMoreIndicator) {
+      components.MoreIndicator = CustomMoreIndicator;
+    }
+    
+    return components;
+  }, [customizations]);
 
   const handleEventClick = (event: CalendarEvent) => {
     alert(`Event clicked: ${event.title}\n${event.description || ''}`);
@@ -24,6 +78,35 @@ function App() {
 
   const handleDateClick = (date: Date, resourceId?: string) => {
     console.log('Date clicked:', date, resourceId);
+  };
+
+  const toggleCustomization = (key: keyof CustomizationState) => {
+    setCustomizations(prev => ({
+      ...prev,
+      [key]: !prev[key],
+    }));
+  };
+
+  const resetCustomizations = () => {
+    setCustomizations({
+      useCustomWeekDayHeader: false,
+      useCustomDayCell: false,
+      useCustomDateHeader: false,
+      useCustomAllDayEventBar: false,
+      useCustomTimedEvent: false,
+      useCustomMoreIndicator: false,
+    });
+  };
+
+  const enableAllCustomizations = () => {
+    setCustomizations({
+      useCustomWeekDayHeader: true,
+      useCustomDayCell: true,
+      useCustomDateHeader: true,
+      useCustomAllDayEventBar: true,
+      useCustomTimedEvent: true,
+      useCustomMoreIndicator: true,
+    });
   };
 
   const goToPrevious = () => {
@@ -75,6 +158,109 @@ function App() {
             A flexible React calendar library with TypeScript and Tailwind CSS
           </p>
         </div>
+
+        {/* Month Header - External Control */}
+        {currentView === 'month' && (
+          <div className="mb-6 p-6 bg-white dark:bg-gray-800 border border-border rounded-lg shadow-sm">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={goToPrevious}
+                className="px-4 py-2 rounded bg-secondary hover:bg-secondary/80 transition-colors"
+              >
+                ← Previous
+              </button>
+              <h2 className="text-3xl font-bold text-center">
+                {format(currentDate, 'MMMM yyyy')}
+              </h2>
+              <button
+                onClick={goToNext}
+                className="px-4 py-2 rounded bg-secondary hover:bg-secondary/80 transition-colors"
+              >
+                Next →
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Customization Panel */}
+        {currentView === 'month' && (
+          <div className="mb-6 p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 border border-border rounded-lg shadow-md">
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-xl font-bold flex items-center gap-2">
+                  🎨 Component Customization Lab
+                </h3>
+                <p className="text-sm text-muted-foreground mt-1">
+                  Toggle custom components to see them in action
+                </p>
+              </div>
+              <button
+                onClick={() => setShowCustomizationPanel(!showCustomizationPanel)}
+                className="px-3 py-1 text-sm rounded bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+              >
+                {showCustomizationPanel ? 'Hide' : 'Show'}
+              </button>
+            </div>
+
+            {showCustomizationPanel && (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
+                  {[
+                    { key: 'useCustomWeekDayHeader' as const, label: 'Week Day Header', icon: '📅' },
+                    { key: 'useCustomDayCell' as const, label: 'Day Cell', icon: '📦' },
+                    { key: 'useCustomDateHeader' as const, label: 'Date Header', icon: '🔢' },
+                    { key: 'useCustomAllDayEventBar' as const, label: 'All Day Event', icon: '📊' },
+                    { key: 'useCustomTimedEvent' as const, label: 'Timed Event', icon: '⏰' },
+                    { key: 'useCustomMoreIndicator' as const, label: 'More Indicator', icon: '➕' },
+                  ].map(({ key, label, icon }) => (
+                    <label
+                      key={key}
+                      className={`
+                        flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
+                        transition-all duration-200
+                        ${customizations[key]
+                          ? 'bg-blue-100 dark:bg-blue-900 border-2 border-blue-500 shadow-md'
+                          : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300'
+                        }
+                      `}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={customizations[key]}
+                        onChange={() => toggleCustomization(key)}
+                        className="w-5 h-5 rounded cursor-pointer"
+                      />
+                      <span className="text-xl">{icon}</span>
+                      <span className="font-medium text-sm">{label}</span>
+                    </label>
+                  ))}
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    onClick={enableAllCustomizations}
+                    className="px-4 py-2 rounded bg-blue-500 text-white hover:bg-blue-600 transition-colors text-sm font-medium"
+                  >
+                    Enable All
+                  </button>
+                  <button
+                    onClick={resetCustomizations}
+                    className="px-4 py-2 rounded bg-gray-300 dark:bg-gray-600 hover:bg-gray-400 dark:hover:bg-gray-500 transition-colors text-sm font-medium"
+                  >
+                    Reset All
+                  </button>
+                  <div className="flex-1" />
+                  <div className="px-4 py-2 rounded bg-white dark:bg-gray-700 text-sm">
+                    <span className="font-medium">Active:</span>{' '}
+                    <span className="text-blue-600 dark:text-blue-400 font-bold">
+                      {Object.values(customizations).filter(Boolean).length} / 6
+                    </span>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
+        )}
 
         {/* Controls */}
         <div className="mb-6 flex flex-wrap gap-4 items-center justify-between">
@@ -150,7 +336,7 @@ function App() {
         </div>
 
         {/* Calendar View */}
-        <div className="bg-background border border-border rounded-lg p-6 shadow-lg">
+        <div className="bg-background border border-border rounded-lg overflow-auto">
           {currentView === 'month' && (
             <MonthView
               date={currentDate}
@@ -159,6 +345,7 @@ function App() {
               onDateClick={handleDateClick}
               weekStartsOn={0}
               showWeekends={true}
+              components={customComponents}
             />
           )}
 
