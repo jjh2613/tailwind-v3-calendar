@@ -28,7 +28,7 @@ Update the version in `packages/calendar/package.json`:
 
 ```json
 {
-  "version": "0.1.0"  // Update this
+  "version": "0.1.0" // Update this
 }
 ```
 
@@ -117,20 +117,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      
+
       - uses: pnpm/action-setup@v2
         with:
           version: 8
-      
+
       - uses: actions/setup-node@v3
         with:
           node-version: '18'
           registry-url: 'https://registry.npmjs.org'
-      
+
       - run: pnpm install
-      
+
       - run: pnpm --filter @tw-calendar/calendar build
-      
+
       - run: cd packages/calendar && npm publish
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

@@ -4,10 +4,7 @@ import type { CalendarEvent, DateRange } from '@/types';
 /**
  * Filter events that fall within a date range
  */
-export function getEventsInRange(
-  events: CalendarEvent[],
-  range: DateRange
-): CalendarEvent[] {
+export function getEventsInRange(events: CalendarEvent[], range: DateRange): CalendarEvent[] {
   return events.filter((event) => {
     const eventStart = event.start;
     const eventEnd = event.end;
@@ -24,10 +21,7 @@ export function getEventsInRange(
 /**
  * Get events for a specific day
  */
-export function getEventsForDay(
-  events: CalendarEvent[],
-  date: Date
-): CalendarEvent[] {
+export function getEventsForDay(events: CalendarEvent[], date: Date): CalendarEvent[] {
   const dayStart = startOfDay(date);
   const dayEnd = endOfDay(date);
 
@@ -37,10 +31,7 @@ export function getEventsForDay(
 /**
  * Get events for a specific resource
  */
-export function getEventsForResource(
-  events: CalendarEvent[],
-  resourceId: string
-): CalendarEvent[] {
+export function getEventsForResource(events: CalendarEvent[], resourceId: string): CalendarEvent[] {
   return events.filter((event) => event.resourceId === resourceId);
 }
 
@@ -136,22 +127,20 @@ export function calculateEventLayout(
  * Group events by date (useful for month view)
  * For multi-day events, the event will appear on all days it spans
  */
-export function groupEventsByDate(
-  events: CalendarEvent[]
-): Map<string, CalendarEvent[]> {
+export function groupEventsByDate(events: CalendarEvent[]): Map<string, CalendarEvent[]> {
   const grouped = new Map<string, CalendarEvent[]>();
 
   events.forEach((event) => {
     const eventStart = startOfDay(event.start);
     const eventEnd = startOfDay(event.end);
-    
+
     // If event spans multiple days, add it to all days
     let currentDay = eventStart;
     while (currentDay <= eventEnd) {
       const dateKey = currentDay.toISOString();
       const existing = grouped.get(dateKey) || [];
       grouped.set(dateKey, [...existing, event]);
-      
+
       // Move to next day
       currentDay = new Date(currentDay);
       currentDay.setDate(currentDay.getDate() + 1);

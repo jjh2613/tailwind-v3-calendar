@@ -30,25 +30,21 @@ export const TimeGrid: React.FC<TimeGridProps> = ({
           <div className="w-16 flex-shrink-0 text-xs text-muted-foreground p-2 text-right">
             {slot.minute === 0 && format(slot.start, 'HH:mm')}
           </div>
-          <div className="flex-1 relative">
-            {/* Events will be positioned absolutely here */}
-          </div>
+          <div className="flex-1 relative">{/* Events will be positioned absolutely here */}</div>
         </div>
       ))}
-      
+
       {/* Render events with absolute positioning */}
       <div className="absolute inset-0 left-16 pointer-events-none">
         {events.map((event) => {
           // Calculate position based on time
-          const startMinutes =
-            event.start.getHours() * 60 + event.start.getMinutes();
+          const startMinutes = event.start.getHours() * 60 + event.start.getMinutes();
           const endMinutes = event.end.getHours() * 60 + event.end.getMinutes();
           const duration = endMinutes - startMinutes;
-          
+
           const firstSlot = timeSlots[0];
-          const slotStartMinutes =
-            firstSlot.hour * 60 + firstSlot.minute;
-          
+          const slotStartMinutes = firstSlot.hour * 60 + firstSlot.minute;
+
           const top = ((startMinutes - slotStartMinutes) / 30) * 40; // 40px per 30min slot
           const height = (duration / 30) * 40;
 

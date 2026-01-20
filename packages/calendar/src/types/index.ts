@@ -25,52 +25,52 @@ export interface BaseViewProps {
    * The date to display in the view
    */
   date: Date;
-  
+
   /**
    * Array of events to display
    */
   events?: CalendarEvent[];
-  
+
   /**
    * Array of resources (for resource views)
    */
   resources?: CalendarResource[];
-  
+
   /**
    * Callback when an event is clicked
    */
   onEventClick?: (event: CalendarEvent) => void;
-  
+
   /**
    * Callback when a date cell is clicked
    */
   onDateClick?: (date: Date, resourceId?: string) => void;
-  
+
   /**
    * Callback when date range changes
    */
   onDateRangeChange?: (start: Date, end: Date) => void;
-  
+
   /**
    * Custom class name for the root element
    */
   className?: string;
-  
+
   /**
    * Height of the calendar (CSS value)
    */
   height?: string | number;
-  
+
   /**
    * Start of week (0 = Sunday, 1 = Monday, etc.)
    */
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
-  
+
   /**
    * Locale for date formatting (from date-fns)
    */
   locale?: any;
-  
+
   /**
    * Show weekends
    */
@@ -115,7 +115,11 @@ export interface MonthViewComponents {
   WeekDayHeader?: React.ComponentType<WeekDayHeaderProps>;
   DateHeader?: React.ComponentType<DateHeaderProps>;
   AllDayEventBar?: React.ComponentType<AllDayEventBarProps>;
-  TimedEvent?: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void; showTime?: boolean }>;
+  TimedEvent?: React.ComponentType<{
+    event: CalendarEvent;
+    onClick?: (event: CalendarEvent) => void;
+    showTime?: boolean;
+  }>;
   MoreIndicator?: React.ComponentType<MoreIndicatorProps>;
   DayCell?: React.ComponentType<DayCellProps>;
 }
@@ -125,16 +129,43 @@ export interface MonthViewProps extends BaseViewProps {
    * Show week numbers
    */
   showWeekNumbers?: boolean;
-  
+
   /**
    * Fixed week count (always show 6 weeks)
    */
   fixedWeekCount?: boolean;
-  
+
   /**
    * Custom components for rendering
    */
   components?: MonthViewComponents;
+}
+
+// WeekView component types
+export interface WeekDayHeaderPropsForWeek {
+  day: Date;
+  isToday: boolean;
+  dayIndex: number;
+  isLastCol: boolean;
+}
+
+export interface TimedEventProps {
+  event: CalendarEvent;
+  onClick?: (event: CalendarEvent) => void;
+  height: number;
+  className?: string;
+}
+
+export interface TimeLabelProps {
+  time: string;
+  hour: number;
+}
+
+export interface WeekViewComponents {
+  WeekDayHeader?: React.ComponentType<WeekDayHeaderPropsForWeek>;
+  AllDayEventBar?: React.ComponentType<AllDayEventBarProps>;
+  TimedEvent?: React.ComponentType<TimedEventProps>;
+  TimeLabel?: React.ComponentType<TimeLabelProps>;
 }
 
 export interface WeekViewProps extends BaseViewProps {
@@ -142,21 +173,26 @@ export interface WeekViewProps extends BaseViewProps {
    * Show all day slot
    */
   showAllDaySlot?: boolean;
-  
+
   /**
    * Start hour (0-23)
    */
   startHour?: number;
-  
+
   /**
    * End hour (0-23)
    */
   endHour?: number;
-  
+
   /**
    * Time slot duration in minutes
    */
   slotDuration?: number;
+
+  /**
+   * Custom components for rendering
+   */
+  components?: WeekViewComponents;
 }
 
 export interface DayViewProps extends BaseViewProps {
@@ -164,17 +200,17 @@ export interface DayViewProps extends BaseViewProps {
    * Show all day slot
    */
   showAllDaySlot?: boolean;
-  
+
   /**
    * Start hour (0-23)
    */
   startHour?: number;
-  
+
   /**
    * End hour (0-23)
    */
   endHour?: number;
-  
+
   /**
    * Time slot duration in minutes
    */
@@ -186,22 +222,22 @@ export interface ResourceDayViewProps extends BaseViewProps {
    * Required: Resources must be provided for resource view
    */
   resources: CalendarResource[];
-  
+
   /**
    * Show all day slot
    */
   showAllDaySlot?: boolean;
-  
+
   /**
    * Start hour (0-23)
    */
   startHour?: number;
-  
+
   /**
    * End hour (0-23)
    */
   endHour?: number;
-  
+
   /**
    * Time slot duration in minutes
    */

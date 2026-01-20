@@ -9,17 +9,14 @@ interface MultiDayEventBarProps {
   onClick?: (event: CalendarEvent) => void;
 }
 
-export const MultiDayEventBar: React.FC<MultiDayEventBarProps> = ({
-  segment,
-  onClick,
-}) => {
+export const MultiDayEventBar: React.FC<MultiDayEventBarProps> = ({ segment, onClick }) => {
   const { event, startCol, endCol, row } = segment;
-  
+
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     onClick?.(event);
   };
-  
+
   const style: React.CSSProperties = {
     gridColumnStart: startCol + 1,
     gridColumnEnd: endCol + 2, // +1 for 1-based, +1 for span
@@ -46,9 +43,7 @@ export const MultiDayEventBar: React.FC<MultiDayEventBarProps> = ({
       onClick={handleClick}
       title={`${event.title}\n${format(event.start, 'MMM d')} - ${format(event.end, 'MMM d')}`}
     >
-      <span className="truncate">
-        {colSpan >= 2 ? event.title : '•'}
-      </span>
+      <span className="truncate">{colSpan >= 2 ? event.title : '•'}</span>
     </div>
   );
 };

@@ -6,7 +6,7 @@
 
 **A: 네! Tailwind CSS v3.x가 필요합니다.**
 
-이 라이브러리는 Tailwind CSS를 peer dependency로 사용합니다. 
+이 라이브러리는 Tailwind CSS를 peer dependency로 사용합니다.
 프로젝트에 Tailwind를 설정하고 라이브러리 경로를 content에 추가해야 합니다:
 
 ```js
@@ -24,7 +24,7 @@ module.exports = {
 
 **A: Yes! Tailwind CSS v3.x is required.**
 
-This library uses Tailwind CSS as a peer dependency. 
+This library uses Tailwind CSS as a peer dependency.
 You need to set up Tailwind in your project and add the library path to the content array:
 
 ```js
@@ -43,6 +43,7 @@ module.exports = {
 **A: 중복을 방지하고 커스터마이징을 쉽게 하기 위해서입니다.**
 
 장점:
+
 - ✅ 클래스 중복 없음 (번들 크기 최적화)
 - ✅ 사용자의 Tailwind 설정으로 직접 커스터마이징
 - ✅ 일관된 디자인 시스템
@@ -53,19 +54,20 @@ module.exports = {
 **A:** 다음을 확인하세요:
 
 1. Tailwind가 설정되었는지:
+
 ```js
 // tailwind.config.js
-content: [
-  './node_modules/@tw-calendar/calendar/**/*.{js,ts,jsx,tsx}',
-]
+content: ['./node_modules/@tw-calendar/calendar/**/*.{js,ts,jsx,tsx}'];
 ```
 
 2. CSS variables를 import했는지:
+
 ```tsx
 import '@tw-calendar/calendar/styles';
 ```
 
 3. Tailwind directives가 글로벌 CSS에 있는지:
+
 ```css
 @tailwind base;
 @tailwind components;
@@ -92,9 +94,9 @@ npm install @tw-calendar/calendar
 
 ```css
 :root {
-  --primary: 220 90% 50%;           /* 메인 색상 */
-  --primary-foreground: 0 0% 100%;  /* 메인 텍스트 */
-  --border: 220 13% 91%;            /* 테두리 색상 */
+  --primary: 220 90% 50%; /* 메인 색상 */
+  --primary-foreground: 0 0% 100%; /* 메인 텍스트 */
+  --border: 220 13% 91%; /* 테두리 색상 */
 }
 ```
 
@@ -138,10 +140,7 @@ document.documentElement.classList.add('dark');
 **A:** 네! 모든 View 컴포넌트는 `className` prop을 지원합니다:
 
 ```tsx
-<MonthView
-  className="my-custom-calendar"
-  {...props}
-/>
+<MonthView className="my-custom-calendar" {...props} />
 ```
 
 ### Q: 특정 이벤트만 다른 스타일을 적용하려면?
@@ -155,10 +154,10 @@ const events = [
     title: 'Important',
     start: new Date(),
     end: new Date(),
-    color: '#ef4444',           // 빨간색
-    backgroundColor: '#fecaca',  // 연한 빨간색 배경
-    borderColor: '#dc2626',      // 테두리
-    textColor: '#7f1d1d',        // 텍스트
+    color: '#ef4444', // 빨간색
+    backgroundColor: '#fecaca', // 연한 빨간색 배경
+    borderColor: '#dc2626', // 테두리
+    textColor: '#7f1d1d', // 텍스트
   },
 ];
 ```
@@ -172,11 +171,7 @@ const events = [
 ```tsx
 import { ko } from 'date-fns/locale';
 
-<MonthView
-  date={new Date()}
-  locale={ko}
-  {...props}
-/>
+<MonthView date={new Date()} locale={ko} {...props} />;
 ```
 
 ### Q: 주가 월요일에 시작하게 하려면?
@@ -185,7 +180,7 @@ import { ko } from 'date-fns/locale';
 
 ```tsx
 <MonthView
-  weekStartsOn={1}  // 0: 일요일, 1: 월요일, ...
+  weekStartsOn={1} // 0: 일요일, 1: 월요일, ...
   {...props}
 />
 ```
@@ -195,10 +190,7 @@ import { ko } from 'date-fns/locale';
 **A:** `showWeekends={false}`:
 
 ```tsx
-<MonthView
-  showWeekends={false}
-  {...props}
-/>
+<MonthView showWeekends={false} {...props} />
 ```
 
 ### Q: 근무 시간만 표시하려면?
@@ -207,8 +199,8 @@ import { ko } from 'date-fns/locale';
 
 ```tsx
 <WeekView
-  startHour={9}   // 오전 9시부터
-  endHour={18}    // 오후 6시까지
+  startHour={9} // 오전 9시부터
+  endHour={18} // 오후 6시까지
   {...props}
 />
 ```
@@ -219,7 +211,7 @@ import { ko } from 'date-fns/locale';
 
 ```tsx
 <WeekView
-  slotDuration={15}  // 15분 간격
+  slotDuration={15} // 15분 간격
   {...props}
 />
 ```
@@ -267,6 +259,7 @@ const events = [
 ```
 
 MonthView에서는 자동으로:
+
 - 시작일에 ▶ 표시
 - 중간일에 ━ 표시
 - 종료일에 ◀ 표시
@@ -306,6 +299,7 @@ export default function Calendar() {
 ### Q: 이벤트가 많을 때 성능이 괜찮나요?
 
 **A:** 네, 최적화되어 있습니다:
+
 - `useMemo`로 계산 결과 캐싱
 - 필요한 날짜 범위의 이벤트만 필터링
 - Virtual scrolling은 현재 미지원 (향후 추가 가능)
@@ -314,7 +308,8 @@ export default function Calendar() {
 
 ### Q: 번들 크기는 얼마나 되나요?
 
-**A:** 
+**A:**
+
 - Library (minified): ~35KB (gzip: ~10KB)
 - CSS: ~8KB (gzip: ~2.5KB)
 - date-fns는 peer dependency로 별도
@@ -325,7 +320,8 @@ Tree-shaking을 지원하므로 사용하는 View만 번들에 포함됩니다.
 
 ### Q: "Cannot find module '@tw-calendar/calendar'" 에러
 
-**A:** 
+**A:**
+
 1. 패키지가 설치되었는지 확인: `npm list @tw-calendar/calendar`
 2. node_modules를 삭제하고 재설치: `rm -rf node_modules && npm install`
 3. 패키지 이름이 정확한지 확인
@@ -346,7 +342,8 @@ npm install date-fns@^3.0.0
 
 ### Q: 라이브러리를 수정하고 싶어요
 
-**A:** 
+**A:**
+
 1. Repository를 fork
 2. `pnpm install`
 3. `pnpm build` - 라이브러리 빌드
@@ -356,9 +353,10 @@ npm install date-fns@^3.0.0
 
 ### Q: 새로운 View를 추가하고 싶어요
 
-**A:** [EXTENDING.md](./EXTENDING.md) 가이드를 참조하세요. 
+**A:** [EXTENDING.md](./EXTENDING.md) 가이드를 참조하세요.
 
 기본 구조:
+
 1. `src/types/index.ts`에 타입 정의
 2. `src/views/YourView/` 생성
 3. Core utilities 사용
@@ -367,6 +365,7 @@ npm install date-fns@^3.0.0
 ### Q: 버그를 발견했어요
 
 **A:** GitHub Issues에 리포트해주세요:
+
 - 재현 가능한 예제 포함
 - 예상 동작 vs 실제 동작 설명
 - 브라우저/환경 정보
@@ -386,7 +385,7 @@ import { rrulestr } from 'rrule';
 
 // 재귀 규칙에서 이벤트 생성
 const dates = rrulestr('FREQ=WEEKLY;COUNT=10').all();
-const events = dates.map(date => ({
+const events = dates.map((date) => ({
   id: String(date.getTime()),
   title: 'Weekly Meeting',
   start: date,

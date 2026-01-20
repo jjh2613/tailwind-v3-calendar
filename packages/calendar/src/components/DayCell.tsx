@@ -35,7 +35,7 @@ export const DayCell: React.FC<DayCellProps> = ({
 
   // 올데이 이벤트를 먼저, 그 다음 시간 이벤트
   const sortedEvents = [...allDayEvents, ...timedEvents];
-  
+
   const visibleEvents = sortedEvents.slice(0, maxEventsToShow);
   const remainingCount = sortedEvents.length - maxEventsToShow;
 
@@ -78,7 +78,7 @@ export const DayCell: React.FC<DayCellProps> = ({
           const multiDay = isMultiDay(event);
           const eventStart = isEventStart(event);
           const eventEnd = isEventEnd(event);
-          
+
           // 여러 날짜 이벤트의 경우 시각적 표시 추가
           let eventTitle = event.title;
           if (multiDay && event.allDay) {
@@ -97,16 +97,12 @@ export const DayCell: React.FC<DayCellProps> = ({
               event={{ ...event, title: eventTitle }}
               onClick={onEventClick}
               showTime={!event.allDay}
-              className={cn(
-                multiDay && event.allDay && 'font-semibold'
-              )}
+              className={cn(multiDay && event.allDay && 'font-semibold')}
             />
           );
         })}
         {remainingCount > 0 && (
-          <div className="text-xs text-muted-foreground font-medium">
-            +{remainingCount} more
-          </div>
+          <div className="text-xs text-muted-foreground font-medium">+{remainingCount} more</div>
         )}
       </div>
     </div>

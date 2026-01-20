@@ -25,6 +25,10 @@ export type {
   MoreIndicatorProps,
   DayCellProps,
   MonthViewComponents,
+  WeekViewComponents,
+  WeekDayHeaderPropsForWeek,
+  TimedEventProps,
+  TimeLabelProps,
 } from './types';
 
 // Hooks

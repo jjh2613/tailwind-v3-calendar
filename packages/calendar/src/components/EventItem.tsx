@@ -8,6 +8,7 @@ interface EventItemProps {
   onClick?: (event: CalendarEvent) => void;
   className?: string;
   showTime?: boolean;
+  height?: number; // Pixel height for layout decision
 }
 
 export const EventItem: React.FC<EventItemProps> = ({
@@ -15,6 +16,7 @@ export const EventItem: React.FC<EventItemProps> = ({
   onClick,
   className,
   showTime = false,
+  height,
 }) => {
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -27,11 +29,19 @@ export const EventItem: React.FC<EventItemProps> = ({
     color: event.textColor || '#ffffff',
   };
 
+  // If height is provided and >= 40px, use vertical layout
+  const useVerticalLayout = height !== undefined && height >= 40;
+
   return (
     <div
       className={cn(
-        'rounded px-1.5 py-0.5 text-xs truncate cursor-pointer transition-opacity hover:opacity-80',
-        'border-l-2 h-5 flex items-center',
+        'px-1.5 py-0.5 text-xs cursor-pointer transition-opacity hover:opacity-80',
+        'border-l-2',
+        useVerticalLayout
+          ? 'flex flex-col justify-start gap-0.5 h-full'
+          : 'h-5 flex items-center truncate',
+        // Add default rounded if no specific rounding class is provided
+        !className?.includes('rounded') && 'rounded',
         className
       )}
       style={style}
@@ -39,11 +49,11 @@ export const EventItem: React.FC<EventItemProps> = ({
       title={event.title}
     >
       {showTime && !event.allDay && (
-        <span className="font-semibold mr-1">
+        <span className={cn('font-semibold', useVerticalLayout ? 'block' : 'mr-1')}>
           {format(event.start, 'HH:mm')}
         </span>
       )}
-      <span className="truncate">{event.title}</span>
+      <span className={cn(useVerticalLayout ? 'line-clamp-2' : 'truncate')}>{event.title}</span>
     </div>
   );
 };

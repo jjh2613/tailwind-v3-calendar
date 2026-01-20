@@ -61,7 +61,7 @@ export const sampleEvents: CalendarEvent[] = [
     color: '#6366f1',
     resourceId: 'room-2',
   },
-  
+
   // 여러 날짜에 걸친 이벤트들
   {
     id: '5',
@@ -265,5 +265,25 @@ export const sampleEvents: CalendarEvent[] = [
     color: '#06b6d4',
     description: 'API docs update',
     resourceId: 'room-2',
+  },
+
+  // Multi-day events for WeekView testing
+  {
+    id: '31',
+    title: '🌍 International Conference',
+    start: startOfDay(new Date(2026, 0, 21)),
+    end: startOfDay(new Date(2026, 0, 27)), // 21일 ~ 26일
+    allDay: true,
+    color: '#8b5cf6',
+    description: 'Annual tech conference spanning multiple days',
+  },
+  {
+    id: '32',
+    title: '🎯 Sprint Planning Week',
+    start: startOfDay(new Date(2026, 0, 15)),
+    end: startOfDay(new Date(2026, 0, 21)), // 15일 ~ 20일
+    allDay: true,
+    color: '#ec4899',
+    description: 'Quarterly sprint planning and roadmap discussion',
   },
 ];

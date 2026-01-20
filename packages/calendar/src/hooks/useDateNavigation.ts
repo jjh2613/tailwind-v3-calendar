@@ -1,10 +1,7 @@
 import { useState, useCallback } from 'react';
 import { navigateNext, navigatePrevious } from '@/core/date/utils';
 
-export function useDateNavigation(
-  initialDate: Date,
-  view: 'month' | 'week' | 'day'
-) {
+export function useDateNavigation(initialDate: Date, view: 'month' | 'week' | 'day') {
   const [currentDate, setCurrentDate] = useState(initialDate);
 
   const goToNext = useCallback(() => {

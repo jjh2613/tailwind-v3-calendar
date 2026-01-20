@@ -4,9 +4,9 @@ import type { CalendarEvent } from '@/types';
 export interface EventSegment {
   event: CalendarEvent;
   startCol: number; // 0-6 (week day index)
-  endCol: number;   // 0-6
+  endCol: number; // 0-6
   weekIndex: number; // which week row this segment is in
-  row: number;       // which row within the week (for stacking)
+  row: number; // which row within the week (for stacking)
 }
 
 /**
@@ -14,8 +14,7 @@ export interface EventSegment {
  */
 function getWeekIndex(date: Date, firstDayOfGrid: Date): number {
   const daysDiff = Math.floor(
-    (startOfDay(date).getTime() - startOfDay(firstDayOfGrid).getTime()) / 
-    (1000 * 60 * 60 * 24)
+    (startOfDay(date).getTime() - startOfDay(firstDayOfGrid).getTime()) / (1000 * 60 * 60 * 24)
   );
   return Math.floor(daysDiff / 7);
 }
@@ -44,7 +43,7 @@ export function splitEventIntoWeekSegments(
   // Clamp to grid bounds
   const gridStart = startOfDay(firstDayOfGrid);
   const gridEnd = startOfDay(lastDayOfGrid);
-  
+
   let currentStart = eventStart < gridStart ? gridStart : eventStart;
   const finalEnd = eventEnd > gridEnd ? gridEnd : eventEnd;
 
@@ -55,7 +54,7 @@ export function splitEventIntoWeekSegments(
   while (currentStart <= finalEnd) {
     const weekIndex = getWeekIndex(currentStart, firstDayOfGrid);
     const startCol = getDayOfWeekIndex(currentStart, weekStartsOn);
-    
+
     // Calculate end of this week segment
     const weekEnd = addDays(currentStart, 6 - startCol);
     const segmentEnd = weekEnd < finalEnd ? weekEnd : finalEnd;
@@ -81,7 +80,7 @@ export function splitEventIntoWeekSegments(
  */
 function segmentsOverlap(seg1: EventSegment, seg2: EventSegment): boolean {
   if (seg1.weekIndex !== seg2.weekIndex) return false;
-  
+
   // Check if columns overlap
   return !(seg1.endCol < seg2.startCol || seg1.startCol > seg2.endCol);
 }
@@ -92,7 +91,7 @@ function segmentsOverlap(seg1: EventSegment, seg2: EventSegment): boolean {
 export function assignRowsToSegments(segments: EventSegment[]): EventSegment[] {
   // Group by week
   const weekGroups = new Map<number, EventSegment[]>();
-  segments.forEach(seg => {
+  segments.forEach((seg) => {
     if (!weekGroups.has(seg.weekIndex)) {
       weekGroups.set(seg.weekIndex, []);
     }
@@ -104,20 +103,20 @@ export function assignRowsToSegments(segments: EventSegment[]): EventSegment[] {
     // Sort by start column, then by span length (longer first)
     weekSegments.sort((a, b) => {
       if (a.startCol !== b.startCol) return a.startCol - b.startCol;
-      return (b.endCol - b.startCol) - (a.endCol - a.startCol);
+      return b.endCol - b.startCol - (a.endCol - a.startCol);
     });
 
     // Assign rows
     const rows: EventSegment[][] = [];
-    
-    weekSegments.forEach(segment => {
+
+    weekSegments.forEach((segment) => {
       let placed = false;
-      
+
       // Try to place in existing row
       for (let i = 0; i < rows.length; i++) {
         const row = rows[i];
-        const hasOverlap = row.some(s => segmentsOverlap(segment, s));
-        
+        const hasOverlap = row.some((s) => segmentsOverlap(segment, s));
+
         if (!hasOverlap) {
           segment.row = i;
           row.push(segment);
@@ -125,7 +124,7 @@ export function assignRowsToSegments(segments: EventSegment[]): EventSegment[] {
           break;
         }
       }
-      
+
       // Create new row if needed
       if (!placed) {
         segment.row = rows.length;
@@ -148,13 +147,8 @@ export function getEventSegments(
 ): EventSegment[] {
   const allSegments: EventSegment[] = [];
 
-  events.forEach(event => {
-    const segments = splitEventIntoWeekSegments(
-      event,
-      firstDayOfGrid,
-      lastDayOfGrid,
-      weekStartsOn
-    );
+  events.forEach((event) => {
+    const segments = splitEventIntoWeekSegments(event, firstDayOfGrid, lastDayOfGrid, weekStartsOn);
     allSegments.push(...segments);
   });
 
@@ -167,11 +161,11 @@ export function getEventSegments(
  */
 export function getMaxRowsPerWeek(segments: EventSegment[]): Map<number, number> {
   const maxRows = new Map<number, number>();
-  
-  segments.forEach(seg => {
+
+  segments.forEach((seg) => {
     const currentMax = maxRows.get(seg.weekIndex) || 0;
     maxRows.set(seg.weekIndex, Math.max(currentMax, seg.row + 1));
   });
-  
+
   return maxRows;
 }

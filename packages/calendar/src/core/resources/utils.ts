@@ -38,17 +38,13 @@ export function groupEventsByResource(
 /**
  * Get events without a resource (unassigned)
  */
-export function getUnassignedEvents(
-  events: CalendarEvent[]
-): CalendarEvent[] {
+export function getUnassignedEvents(events: CalendarEvent[]): CalendarEvent[] {
   return events.filter((event) => !event.resourceId);
 }
 
 /**
  * Sort resources by title
  */
-export function sortResourcesByTitle(
-  resources: CalendarResource[]
-): CalendarResource[] {
+export function sortResourcesByTitle(resources: CalendarResource[]): CalendarResource[] {
   return [...resources].sort((a, b) => a.title.localeCompare(b.title));
 }

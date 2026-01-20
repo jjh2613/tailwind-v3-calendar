@@ -2,10 +2,7 @@ import { useMemo } from 'react';
 import type { CalendarEvent, DateRange } from '@/types';
 import { getEventsInRange, sortEventsByStart } from '@/core/events/utils';
 
-export function useCalendarEvents(
-  events: CalendarEvent[] = [],
-  dateRange: DateRange
-) {
+export function useCalendarEvents(events: CalendarEvent[] = [], dateRange: DateRange) {
   const filteredEvents = useMemo(() => {
     return getEventsInRange(events, dateRange);
   }, [events, dateRange]);

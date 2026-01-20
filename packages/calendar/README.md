@@ -108,11 +108,7 @@ Or copy the CSS variables to your global CSS:
 import { MonthView } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 
-<MonthView
-  date={new Date()}
-  events={events}
-  onEventClick={(event) => console.log(event)}
-/>
+<MonthView date={new Date()} events={events} onEventClick={(event) => console.log(event)} />;
 ```
 
 ## License

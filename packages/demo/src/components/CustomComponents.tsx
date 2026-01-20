@@ -1,4 +1,5 @@
 import React from 'react';
+import { format } from 'date-fns';
 import type {
   WeekDayHeaderProps,
   DayCellProps,
@@ -6,25 +7,25 @@ import type {
   AllDayEventBarProps,
   MoreIndicatorProps,
   CalendarEvent,
+  WeekDayHeaderPropsForWeek,
+  TimedEventProps,
+  TimeLabelProps,
 } from '@tw-calendar/calendar';
 
 // Custom Week Day Header - Highlight weekends
-export const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ 
-  day, 
-  dayIndex,
-  isLastCol 
-}) => {
+export const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, dayIndex, isLastCol }) => {
   const isWeekend = dayIndex === 0 || dayIndex === 6;
-  
+
   return (
     <div
       className={`
         text-center py-3 font-bold text-sm uppercase tracking-wider
         border-r border-b transition-colors
         ${isLastCol ? 'border-r-0' : ''}
-        ${isWeekend 
-          ? 'bg-gradient-to-br from-blue-50 to-purple-50 text-blue-700' 
-          : 'bg-gray-50 text-gray-700'
+        ${
+          isWeekend
+            ? 'bg-gradient-to-br from-blue-50 to-purple-50 text-blue-700'
+            : 'bg-gray-50 text-gray-700'
         }
       `}
     >
@@ -34,11 +35,11 @@ export const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({
 };
 
 // Custom Day Cell - Rounded corners with hover effect
-export const CustomDayCell: React.FC<DayCellProps> = ({ 
-  isToday, 
-  isCurrentMonth, 
+export const CustomDayCell: React.FC<DayCellProps> = ({
+  isToday,
+  isCurrentMonth,
   isLastCol,
-  children 
+  children,
 }) => {
   return (
     <div
@@ -57,11 +58,11 @@ export const CustomDayCell: React.FC<DayCellProps> = ({
 };
 
 // Custom Date Header - Large and colorful
-export const CustomDateHeader: React.FC<DateHeaderProps> = ({ 
-  date, 
-  isToday, 
-  isCurrentMonth, 
-  onClick 
+export const CustomDateHeader: React.FC<DateHeaderProps> = ({
+  date,
+  isToday,
+  isCurrentMonth,
+  onClick,
 }) => {
   return (
     <div
@@ -69,35 +70,33 @@ export const CustomDateHeader: React.FC<DateHeaderProps> = ({
         h-12 px-3 py-2 flex flex-col items-center justify-center
         cursor-pointer transition-all duration-200
         ${!isCurrentMonth ? 'text-gray-400 border-gray-200' : 'text-gray-900 border-gray-300'}
-        ${isToday ? 'bg-gradient-to-br from-blue-500 to-purple-500 text-white border-transparent' : 'hover:bg-blue-50'}
+        ${
+          isToday
+            ? 'bg-gradient-to-br from-blue-500 to-purple-500 text-white border-transparent'
+            : 'hover:bg-blue-50'
+        }
       `}
       onClick={onClick}
     >
-      <div className={`text-xl font-bold ${isToday ? 'text-white' : ''}`}>
-        {date.getDate()}
-      </div>
-      {isToday && (
-        <div className="text-[9px] font-medium uppercase tracking-wider">
-          Today
-        </div>
-      )}
+      <div className={`text-xl font-bold ${isToday ? 'text-white' : ''}`}>{date.getDate()}</div>
+      {isToday && <div className="text-[9px] font-medium uppercase tracking-wider">Today</div>}
     </div>
   );
 };
 
 // Custom All Day Event Bar - With icon
-export const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({ 
-  event, 
-  width, 
+export const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
+  event,
+  width,
   endsInWeek,
-  onClick 
+  onClick,
 }) => {
   const roundedClass = endsInWeek ? 'rounded-lg' : 'rounded-l-lg';
-  
+
   return (
     <div
       className="h-6 flex cursor-pointer overflow-visible relative"
-      style={{ 
+      style={{
         width,
         minWidth: width,
         zIndex: 10,
@@ -114,8 +113,10 @@ export const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
           transition-all duration-200 hover:shadow-lg
           ${roundedClass}
         `}
-        style={{ 
-          background: `linear-gradient(135deg, ${event.color || '#3b82f6'} 0%, ${event.color || '#3b82f6'}dd 100%)`,
+        style={{
+          background: `linear-gradient(135deg, ${event.color || '#3b82f6'} 0%, ${
+            event.color || '#3b82f6'
+          }dd 100%)`,
           color: 'white',
         }}
       >
@@ -127,21 +128,15 @@ export const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
 };
 
 // Custom Timed Event - Card style
-interface TimedEventProps {
+export const CustomTimedEvent: React.FC<{
   event: CalendarEvent;
   onClick?: (event: CalendarEvent) => void;
   showTime?: boolean;
-}
-
-export const CustomTimedEvent: React.FC<TimedEventProps> = ({ 
-  event, 
-  onClick,
-  showTime = true,
-}) => {
-  const startTime = new Date(event.start).toLocaleTimeString('en-US', { 
-    hour: 'numeric', 
+}> = ({ event, onClick, showTime = true }) => {
+  const startTime = new Date(event.start).toLocaleTimeString('en-US', {
+    hour: 'numeric',
     minute: '2-digit',
-    hour12: true 
+    hour12: true,
   });
 
   return (
@@ -149,7 +144,7 @@ export const CustomTimedEvent: React.FC<TimedEventProps> = ({
       className="px-3 py-2 rounded-lg border-l-4 cursor-pointer
                  transition-all duration-200 hover:shadow-md hover:scale-[1.02]
                  bg-white shadow-sm"
-      style={{ 
+      style={{
         borderColor: event.color || '#3b82f6',
       }}
       onClick={(e) => {
@@ -158,28 +153,16 @@ export const CustomTimedEvent: React.FC<TimedEventProps> = ({
       }}
     >
       <div className="flex items-center gap-2">
-        <div 
-          className="w-2 h-2 rounded-full" 
-          style={{ backgroundColor: event.color }}
-        />
-        <div className="text-xs font-bold text-gray-900">
-          {event.title}
-        </div>
+        <div className="w-2 h-2 rounded-full" style={{ backgroundColor: event.color }} />
+        <div className="text-xs font-bold text-gray-900">{event.title}</div>
       </div>
-      {showTime && (
-        <div className="text-[10px] text-gray-500 mt-1 ml-4">
-          🕐 {startTime}
-        </div>
-      )}
+      {showTime && <div className="text-[10px] text-gray-500 mt-1 ml-4">🕐 {startTime}</div>}
     </div>
   );
 };
 
 // Custom More Indicator - Button style
-export const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({ 
-  count, 
-  onClick 
-}) => {
+export const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({ count, onClick }) => {
   return (
     <button
       className="w-full mt-2 px-3 py-2 text-xs font-bold text-blue-600 
@@ -193,5 +176,90 @@ export const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({
     >
       + {count} more event{count > 1 ? 's' : ''} →
     </button>
+  );
+};
+
+// ==================== WeekView Custom Components ====================
+
+// Custom Week Day Header for WeekView - Gradient style
+export const CustomWeekViewDayHeader: React.FC<WeekDayHeaderPropsForWeek> = ({
+  day,
+  isToday,
+  isLastCol,
+}) => {
+  return (
+    <div
+      className={`
+        flex-1 text-center p-3 border-r border-border
+        ${isLastCol ? 'border-r-0' : ''}
+        ${
+          isToday
+            ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
+            : 'bg-gradient-to-br from-gray-50 to-gray-100'
+        }
+      `}
+    >
+      <div className={`text-xs font-medium mb-1 ${isToday ? 'text-white' : 'text-gray-500'}`}>
+        {format(day, 'EEE')}
+      </div>
+      <div className={`text-2xl font-bold ${isToday ? 'text-white' : 'text-gray-800'}`}>
+        {format(day, 'd')}
+      </div>
+    </div>
+  );
+};
+
+// Custom Timed Event for WeekView - Card style with better vertical layout
+export const CustomWeekTimedEvent: React.FC<TimedEventProps> = ({ event, onClick, height }) => {
+  const style: React.CSSProperties = {
+    backgroundColor: event.backgroundColor || event.color || '#3b82f6',
+    borderColor: event.borderColor || event.color || '#2563eb',
+    color: event.textColor || '#ffffff',
+  };
+
+  const useVerticalLayout = height >= 40;
+
+  return (
+    <div
+      className={`
+        rounded-lg shadow-sm cursor-pointer transition-all
+        border-l-4 px-2 py-1 h-full
+        hover:shadow-md hover:scale-[1.02]
+        ${useVerticalLayout ? 'flex flex-col gap-1' : 'flex items-center gap-2 truncate'}
+      `}
+      style={style}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick?.(event);
+      }}
+      title={event.title}
+    >
+      {!event.allDay && (
+        <div className={`text-xs font-bold ${useVerticalLayout ? '' : 'flex-shrink-0'}`}>
+          {format(event.start, 'HH:mm')}
+        </div>
+      )}
+      <div className={`text-xs font-medium ${useVerticalLayout ? 'line-clamp-3' : 'truncate'}`}>
+        {event.title}
+      </div>
+      {useVerticalLayout && (
+        <div className="text-[10px] opacity-80 mt-auto">
+          {format(event.start, 'HH:mm')} - {format(event.end, 'HH:mm')}
+        </div>
+      )}
+    </div>
+  );
+};
+
+// Custom Time Label - Circular style
+export const CustomTimeLabel: React.FC<TimeLabelProps> = ({ time }) => {
+  if (!time) return <div className="border-t border-border min-h-[40px]" />;
+
+  return (
+    <div className="border-t border-border min-h-[40px] flex items-center justify-center">
+      <div className="bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-0.5 rounded-full">
+        {time}
+      </div>
+    </div>
   );
 };

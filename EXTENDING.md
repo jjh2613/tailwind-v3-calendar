@@ -34,10 +34,7 @@ import { useCalendarEvents } from '@/hooks/useCalendarEvents';
 import { cn } from '@/utils/cn';
 
 // Import date utilities
-import {
-  getDayDateRange,
-  formatDate,
-} from '@/core/date/utils';
+import { getDayDateRange, formatDate } from '@/core/date/utils';
 
 // Import event utilities
 import { getEventsForDay } from '@/core/events/utils';
@@ -71,10 +68,7 @@ export const YourView: React.FC<YourViewProps> = ({
   // Use existing components for UI
 
   return (
-    <div
-      className={cn('tw-calendar tw-calendar-your-view', className)}
-      style={{ height }}
-    >
+    <div className={cn('tw-calendar tw-calendar-your-view', className)} style={{ height }}>
       {/* Your view implementation */}
     </div>
   );
@@ -173,14 +167,8 @@ interface MyComponentProps {
   // ... other props
 }
 
-export const MyComponent: React.FC<MyComponentProps> = ({
-  className,
-}) => {
-  return (
-    <div className={cn('base-classes', className)}>
-      {/* Component content */}
-    </div>
-  );
+export const MyComponent: React.FC<MyComponentProps> = ({ className }) => {
+  return <div className={cn('base-classes', className)}>{/* Component content */}</div>;
 };
 ```
 
@@ -236,7 +224,7 @@ Place utilities in appropriate `core/` directories:
 
 ```typescript
 // core/date/yourUtils.ts
-import { /* date-fns functions */ } from 'date-fns';
+import {} from /* date-fns functions */ 'date-fns';
 
 export function yourDateUtility(date: Date): Date {
   // Use only date-fns for date operations
@@ -253,19 +241,19 @@ export function yourDateUtility(date: Date): Date {
 import { YourView } from '@tw-calendar/calendar';
 
 // Add button in controls
-<button onClick={() => setCurrentView('your-view')}>
-  Your View
-</button>
+<button onClick={() => setCurrentView('your-view')}>Your View</button>;
 
 // Add view rendering
-{currentView === 'your-view' && (
-  <YourView
-    date={currentDate}
-    events={sampleEvents}
-    onEventClick={handleEventClick}
-    onDateClick={handleDateClick}
-  />
-)}
+{
+  currentView === 'your-view' && (
+    <YourView
+      date={currentDate}
+      events={sampleEvents}
+      onEventClick={handleEventClick}
+      onDateClick={handleDateClick}
+    />
+  );
+}
 ```
 
 2. **Build and Test**:
@@ -362,6 +350,7 @@ export type { QuarterViewProps } from './types';
 ## Questions?
 
 If you have questions about extending the library, please:
+
 1. Check existing view implementations
 2. Review core utility functions
 3. Open an issue on GitHub

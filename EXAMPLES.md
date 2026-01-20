@@ -137,13 +137,7 @@ const events = [
 ];
 
 function App() {
-  return (
-    <ResourceDayView
-      date={new Date()}
-      events={events}
-      resources={resources}
-    />
-  );
+  return <ResourceDayView date={new Date()} events={events} resources={resources} />;
 }
 ```
 
@@ -186,13 +180,7 @@ function App() {
     fetchEvents(start, end);
   };
 
-  return (
-    <MonthView
-      date={new Date()}
-      events={events}
-      onDateRangeChange={handleDateRangeChange}
-    />
-  );
+  return <MonthView date={new Date()} events={events} onDateRangeChange={handleDateRangeChange} />;
 }
 ```
 
@@ -208,8 +196,8 @@ const events = [
     start: new Date(),
     end: new Date(),
     backgroundColor: '#fecaca', // Light red
-    borderColor: '#dc2626',     // Dark red
-    textColor: '#7f1d1d',       // Very dark red
+    borderColor: '#dc2626', // Dark red
+    textColor: '#7f1d1d', // Very dark red
   },
 ];
 ```
@@ -309,18 +297,10 @@ function Calendar() {
         />
       )}
       {view === 'week' && (
-        <WeekView
-          date={currentDate}
-          events={events}
-          onEventClick={handleEventClick}
-        />
+        <WeekView date={currentDate} events={events} onEventClick={handleEventClick} />
       )}
       {view === 'day' && (
-        <DayView
-          date={currentDate}
-          events={events}
-          onEventClick={handleEventClick}
-        />
+        <DayView date={currentDate} events={events} onEventClick={handleEventClick} />
       )}
     </div>
   );
@@ -359,13 +339,7 @@ function Calendar() {
     dispatch(selectEvent(event));
   };
 
-  return (
-    <MonthView
-      date={new Date()}
-      events={events}
-      onEventClick={handleEventClick}
-    />
-  );
+  return <MonthView date={new Date()} events={events} onEventClick={handleEventClick} />;
 }
 ```
 
@@ -383,13 +357,7 @@ function Calendar() {
     // Open form modal
   };
 
-  return (
-    <MonthView
-      date={new Date()}
-      events={events}
-      onDateClick={handleDateClick}
-    />
-  );
+  return <MonthView date={new Date()} events={events} onDateClick={handleDateClick} />;
 }
 ```
 
@@ -400,13 +368,13 @@ function Calendar() {
 ```tsx
 // Use useMemo for large event lists
 const filteredEvents = useMemo(() => {
-  return events.filter(event => {
+  return events.filter((event) => {
     // Your filtering logic
     return event.category === selectedCategory;
   });
 }, [events, selectedCategory]);
 
-<MonthView date={date} events={filteredEvents} />
+<MonthView date={date} events={filteredEvents} />;
 ```
 
 ### Responsive Design

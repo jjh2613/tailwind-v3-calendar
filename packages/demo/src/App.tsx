@@ -6,6 +6,7 @@ import {
   ResourceDayView,
   type CalendarEvent,
   type MonthViewComponents,
+  type WeekViewComponents,
 } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 import { sampleEvents } from './data/sampleEvents';
@@ -18,38 +19,51 @@ import {
   CustomAllDayEventBar,
   CustomTimedEvent,
   CustomMoreIndicator,
+  CustomWeekViewDayHeader,
+  CustomWeekTimedEvent,
+  CustomTimeLabel,
 } from './components/CustomComponents';
 
 type ViewType = 'month' | 'week' | 'day' | 'resource';
 
 interface CustomizationState {
+  // MonthView
   useCustomWeekDayHeader: boolean;
   useCustomDayCell: boolean;
   useCustomDateHeader: boolean;
   useCustomAllDayEventBar: boolean;
   useCustomTimedEvent: boolean;
   useCustomMoreIndicator: boolean;
+  // WeekView
+  useCustomWeekViewDayHeader: boolean;
+  useCustomWeekViewTimedEvent: boolean;
+  useCustomTimeLabel: boolean;
 }
 
 function App() {
-  const [currentView, setCurrentView] = useState<ViewType>('month');
+  const [currentView, setCurrentView] = useState<ViewType>('week');
   const [currentDate, setCurrentDate] = useState(new Date());
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [showCustomizationPanel, setShowCustomizationPanel] = useState(true);
-  
+
   const [customizations, setCustomizations] = useState<CustomizationState>({
+    // MonthView
     useCustomWeekDayHeader: false,
     useCustomDayCell: false,
     useCustomDateHeader: false,
     useCustomAllDayEventBar: false,
     useCustomTimedEvent: false,
     useCustomMoreIndicator: false,
+    // WeekView
+    useCustomWeekViewDayHeader: false,
+    useCustomWeekViewTimedEvent: false,
+    useCustomTimeLabel: false,
   });
 
   // Build custom components object based on current customizations
   const customComponents: MonthViewComponents = useMemo(() => {
     const components: MonthViewComponents = {};
-    
+
     if (customizations.useCustomWeekDayHeader) {
       components.WeekDayHeader = CustomWeekDayHeader;
     }
@@ -68,7 +82,27 @@ function App() {
     if (customizations.useCustomMoreIndicator) {
       components.MoreIndicator = CustomMoreIndicator;
     }
-    
+
+    return components;
+  }, [customizations]);
+
+  // Build WeekView custom components
+  const weekViewCustomComponents: WeekViewComponents = useMemo(() => {
+    const components: WeekViewComponents = {};
+
+    if (customizations.useCustomWeekViewDayHeader) {
+      components.WeekDayHeader = CustomWeekViewDayHeader;
+    }
+    if (customizations.useCustomWeekViewTimedEvent) {
+      components.TimedEvent = CustomWeekTimedEvent;
+    }
+    if (customizations.useCustomTimeLabel) {
+      components.TimeLabel = CustomTimeLabel;
+    }
+    if (customizations.useCustomAllDayEventBar) {
+      components.AllDayEventBar = CustomAllDayEventBar;
+    }
+
     return components;
   }, [customizations]);
 
@@ -81,7 +115,7 @@ function App() {
   };
 
   const toggleCustomization = (key: keyof CustomizationState) => {
-    setCustomizations(prev => ({
+    setCustomizations((prev) => ({
       ...prev,
       [key]: !prev[key],
     }));
@@ -89,23 +123,33 @@ function App() {
 
   const resetCustomizations = () => {
     setCustomizations({
+      // MonthView
       useCustomWeekDayHeader: false,
       useCustomDayCell: false,
       useCustomDateHeader: false,
       useCustomAllDayEventBar: false,
       useCustomTimedEvent: false,
       useCustomMoreIndicator: false,
+      // WeekView
+      useCustomWeekViewDayHeader: false,
+      useCustomWeekViewTimedEvent: false,
+      useCustomTimeLabel: false,
     });
   };
 
   const enableAllCustomizations = () => {
     setCustomizations({
+      // MonthView
       useCustomWeekDayHeader: true,
       useCustomDayCell: true,
       useCustomDateHeader: true,
       useCustomAllDayEventBar: true,
       useCustomTimedEvent: true,
       useCustomMoreIndicator: true,
+      // WeekView
+      useCustomWeekViewDayHeader: true,
+      useCustomWeekViewTimedEvent: true,
+      useCustomTimeLabel: true,
     });
   };
 
@@ -169,9 +213,7 @@ function App() {
               >
                 ← Previous
               </button>
-              <h2 className="text-3xl font-bold text-center">
-                {format(currentDate, 'MMMM yyyy')}
-              </h2>
+              <h2 className="text-3xl font-bold text-center">{format(currentDate, 'MMMM yyyy')}</h2>
               <button
                 onClick={goToNext}
                 className="px-4 py-2 rounded bg-secondary hover:bg-secondary/80 transition-colors"
@@ -183,59 +225,125 @@ function App() {
         )}
 
         {/* Customization Panel */}
-        {currentView === 'month' && (
-          <div className="mb-6 p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 border border-border rounded-lg shadow-md">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h3 className="text-xl font-bold flex items-center gap-2">
-                  🎨 Component Customization Lab
-                </h3>
-                <p className="text-sm text-muted-foreground mt-1">
-                  Toggle custom components to see them in action
-                </p>
-              </div>
-              <button
-                onClick={() => setShowCustomizationPanel(!showCustomizationPanel)}
-                className="px-3 py-1 text-sm rounded bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
-              >
-                {showCustomizationPanel ? 'Hide' : 'Show'}
-              </button>
+        <div className="mb-6 p-6 bg-gradient-to-br from-blue-50 to-purple-50 dark:from-gray-800 dark:to-gray-900 border border-border rounded-lg shadow-md">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h3 className="text-xl font-bold flex items-center gap-2">
+                🎨 Component Customization Lab
+              </h3>
+              <p className="text-sm text-muted-foreground mt-1">
+                Toggle custom components to see them in action
+              </p>
             </div>
+            <button
+              onClick={() => setShowCustomizationPanel(!showCustomizationPanel)}
+              className="px-3 py-1 text-sm rounded bg-white dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 transition-colors"
+            >
+              {showCustomizationPanel ? 'Hide' : 'Show'}
+            </button>
+          </div>
 
-            {showCustomizationPanel && (
-              <>
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
-                  {[
-                    { key: 'useCustomWeekDayHeader' as const, label: 'Week Day Header', icon: '📅' },
-                    { key: 'useCustomDayCell' as const, label: 'Day Cell', icon: '📦' },
-                    { key: 'useCustomDateHeader' as const, label: 'Date Header', icon: '🔢' },
-                    { key: 'useCustomAllDayEventBar' as const, label: 'All Day Event', icon: '📊' },
-                    { key: 'useCustomTimedEvent' as const, label: 'Timed Event', icon: '⏰' },
-                    { key: 'useCustomMoreIndicator' as const, label: 'More Indicator', icon: '➕' },
-                  ].map(({ key, label, icon }) => (
-                    <label
-                      key={key}
-                      className={`
-                        flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
-                        transition-all duration-200
-                        ${customizations[key]
-                          ? 'bg-blue-100 dark:bg-blue-900 border-2 border-blue-500 shadow-md'
-                          : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300'
-                        }
-                      `}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={customizations[key]}
-                        onChange={() => toggleCustomization(key)}
-                        className="w-5 h-5 rounded cursor-pointer"
-                      />
-                      <span className="text-xl">{icon}</span>
-                      <span className="font-medium text-sm">{label}</span>
-                    </label>
-                  ))}
+          {showCustomizationPanel && (
+            <>
+              {/* MonthView Customizations */}
+              {currentView === 'month' && (
+                <div className="mb-6">
+                  <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-200">
+                    📅 MonthView Components
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      {
+                        key: 'useCustomWeekDayHeader' as const,
+                        label: 'Week Day Header',
+                        icon: '📅',
+                      },
+                      { key: 'useCustomDayCell' as const, label: 'Day Cell', icon: '📦' },
+                      { key: 'useCustomDateHeader' as const, label: 'Date Header', icon: '🔢' },
+                      {
+                        key: 'useCustomAllDayEventBar' as const,
+                        label: 'All Day Event',
+                        icon: '📊',
+                      },
+                      { key: 'useCustomTimedEvent' as const, label: 'Timed Event', icon: '⏰' },
+                      {
+                        key: 'useCustomMoreIndicator' as const,
+                        label: 'More Indicator',
+                        icon: '➕',
+                      },
+                    ].map(({ key, label, icon }) => (
+                      <label
+                        key={key}
+                        className={`
+                              flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
+                              transition-all duration-200
+                              ${customizations[key]
+                            ? 'bg-blue-100 dark:bg-blue-900 border-2 border-blue-500 shadow-md'
+                            : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-blue-300'
+                          }
+                            `}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={customizations[key]}
+                          onChange={() => toggleCustomization(key)}
+                          className="w-5 h-5 rounded cursor-pointer"
+                        />
+                        <span className="text-xl">{icon}</span>
+                        <span className="font-medium text-sm">{label}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
+              )}
 
+              {/* WeekView Customizations */}
+              {currentView === 'week' && (
+                <div className="mb-4">
+                  <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-200">
+                    📊 WeekView Components
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      {
+                        key: 'useCustomWeekViewDayHeader' as const,
+                        label: 'Day Header',
+                        icon: '📆',
+                      },
+                      {
+                        key: 'useCustomWeekViewTimedEvent' as const,
+                        label: 'Timed Event',
+                        icon: '⏱️',
+                      },
+                      { key: 'useCustomTimeLabel' as const, label: 'Time Label', icon: '🕐' },
+                    ].map(({ key, label, icon }) => (
+                      <label
+                        key={key}
+                        className={`
+                            flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
+                            transition-all duration-200
+                            ${customizations[key]
+                            ? 'bg-purple-100 dark:bg-purple-900 border-2 border-purple-500 shadow-md'
+                            : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-purple-300'
+                          }
+                          `}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={customizations[key]}
+                          onChange={() => toggleCustomization(key)}
+                          className="w-5 h-5 rounded cursor-pointer"
+                        />
+                        <span className="text-xl">{icon}</span>
+                        <span className="font-medium text-sm">{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Show controls only if there are customizations for current view */}
+              {(currentView === 'month' || currentView === 'week') && (
                 <div className="flex gap-2">
                   <button
                     onClick={enableAllCustomizations}
@@ -253,55 +361,67 @@ function App() {
                   <div className="px-4 py-2 rounded bg-white dark:bg-gray-700 text-sm">
                     <span className="font-medium">Active:</span>{' '}
                     <span className="text-blue-600 dark:text-blue-400 font-bold">
-                      {Object.values(customizations).filter(Boolean).length} / 6
+                      {currentView === 'month'
+                        ? `${[
+                          customizations.useCustomWeekDayHeader,
+                          customizations.useCustomDayCell,
+                          customizations.useCustomDateHeader,
+                          customizations.useCustomAllDayEventBar,
+                          customizations.useCustomTimedEvent,
+                          customizations.useCustomMoreIndicator,
+                        ].filter(Boolean).length
+                        } / 6`
+                        : `${[
+                          customizations.useCustomWeekViewDayHeader,
+                          customizations.useCustomWeekViewTimedEvent,
+                          customizations.useCustomTimeLabel,
+                          customizations.useCustomAllDayEventBar,
+                        ].filter(Boolean).length
+                        } / 4`}
                     </span>
                   </div>
                 </div>
-              </>
-            )}
-          </div>
-        )}
+              )}
+            </>
+          )}
+        </div>
 
         {/* Controls */}
         <div className="mb-6 flex flex-wrap gap-4 items-center justify-between">
           <div className="flex gap-2">
             <button
               onClick={() => setCurrentView('month')}
-              className={`px-4 py-2 rounded transition-colors ${
-                currentView === 'month'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary hover:bg-secondary/80'
-              }`}
+              className={`px-4 py-2 rounded transition-colors ${currentView === 'month'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary hover:bg-secondary/80'
+                }`}
             >
               Month
             </button>
             <button
               onClick={() => setCurrentView('week')}
-              className={`px-4 py-2 rounded transition-colors ${
-                currentView === 'week'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary hover:bg-secondary/80'
-              }`}
+              className={`px-4 py-2 rounded transition-colors ${currentView === 'week'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary hover:bg-secondary/80'
+                }`}
             >
               Week
             </button>
             <button
               onClick={() => setCurrentView('day')}
-              className={`px-4 py-2 rounded transition-colors ${
-                currentView === 'day'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary hover:bg-secondary/80'
-              }`}
+              className={`px-4 py-2 rounded transition-colors ${currentView === 'day'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary hover:bg-secondary/80'
+                }`}
             >
               Day
             </button>
             <button
               onClick={() => setCurrentView('resource')}
-              className={`px-4 py-2 rounded transition-colors ${
-                currentView === 'resource'
-                  ? 'bg-primary text-primary-foreground'
-                  : 'bg-secondary hover:bg-secondary/80'
-              }`}
+              className={`px-4 py-2 rounded transition-colors ${currentView === 'resource'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-secondary hover:bg-secondary/80'
+                }`}
             >
               Resource
             </button>
@@ -360,6 +480,7 @@ function App() {
               startHour={8}
               endHour={18}
               slotDuration={30}
+              components={weekViewCustomComponents}
             />
           )}
 
@@ -424,29 +545,27 @@ function App() {
           <div className="p-6 bg-muted rounded-lg">
             <h3 className="text-xl font-bold mb-2">🎯 Independent Views</h3>
             <p className="text-muted-foreground">
-              Each view (Month, Week, Day, Resource) is a standalone component
-              that can be imported independently.
+              Each view (Month, Week, Day, Resource) is a standalone component that can be imported
+              independently.
             </p>
           </div>
           <div className="p-6 bg-muted rounded-lg">
             <h3 className="text-xl font-bold mb-2">⚡ TypeScript First</h3>
             <p className="text-muted-foreground">
-              Full TypeScript support with comprehensive type definitions for
-              all components and utilities.
+              Full TypeScript support with comprehensive type definitions for all components and
+              utilities.
             </p>
           </div>
           <div className="p-6 bg-muted rounded-lg">
             <h3 className="text-xl font-bold mb-2">🎨 Tailwind Styling</h3>
             <p className="text-muted-foreground">
-              Built with Tailwind CSS v3 with dark mode support and customizable
-              themes.
+              Built with Tailwind CSS v3 with dark mode support and customizable themes.
             </p>
           </div>
           <div className="p-6 bg-muted rounded-lg">
             <h3 className="text-xl font-bold mb-2">📅 date-fns Powered</h3>
             <p className="text-muted-foreground">
-              All date operations use date-fns for reliable and consistent date
-              handling.
+              All date operations use date-fns for reliable and consistent date handling.
             </p>
           </div>
         </div>

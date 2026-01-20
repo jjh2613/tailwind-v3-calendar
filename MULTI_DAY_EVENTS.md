@@ -24,16 +24,19 @@ This library now supports **continuous multi-day event bars** similar to FullCal
 The core algorithm handles:
 
 **Event Segmentation**
+
 - Splits events that span multiple weeks into separate segments
 - Each segment represents one week's portion of an event
 - Calculates start/end column positions (0-6 for Sun-Sat)
 
 **Overlap Detection**
+
 - Detects when events occupy the same date range
 - Assigns different rows to overlapping events
 - Prevents visual collisions
 
 **Row Assignment**
+
 - Uses a greedy algorithm to pack events efficiently
 - Prioritizes longer events first
 - Minimizes total rows needed
@@ -41,6 +44,7 @@ The core algorithm handles:
 ### 2. Event Bar Component (`MultiDayEventBar.tsx`)
 
 Renders individual event segments:
+
 - Uses CSS Grid positioning (`grid-column-start/end`)
 - Displays as a horizontal bar with consistent styling
 - Shows event title (truncates if space is limited)
@@ -49,6 +53,7 @@ Renders individual event segments:
 ### 3. MonthView Integration
 
 The MonthView component:
+
 - Separates all-day and timed events
 - Renders multi-day events in an overlay layer
 - Positions timed events below the multi-day bars
@@ -114,8 +119,8 @@ style={{
 
 ### Complexity
 
-- Event Splitting: O(n * w) where n = events, w = weeks spanned
-- Row Assignment: O(n * r) where r = max rows
+- Event Splitting: O(n \* w) where n = events, w = weeks spanned
+- Row Assignment: O(n \* r) where r = max rows
 - Rendering: O(s) where s = total segments
 
 For typical use cases (< 100 events, < 10 rows), performance is excellent.
@@ -129,14 +134,14 @@ const events = [
   {
     id: '1',
     title: 'Conference',
-    start: new Date(2024, 0, 15),  // Jan 15
-    end: new Date(2024, 0, 18),     // Jan 18
+    start: new Date(2024, 0, 15), // Jan 15
+    end: new Date(2024, 0, 18), // Jan 18
     allDay: true,
     color: '#ef4444',
   },
 ];
 
-<MonthView date={new Date(2024, 0, 1)} events={events} />
+<MonthView date={new Date(2024, 0, 1)} events={events} />;
 ```
 
 ### Multi-Week Event
@@ -146,7 +151,7 @@ const events = [
   {
     id: '1',
     title: 'Sprint',
-    start: new Date(2024, 0, 20),  // Spans 2 weeks
+    start: new Date(2024, 0, 20), // Spans 2 weeks
     end: new Date(2024, 0, 31),
     allDay: true,
     color: '#3b82f6',
@@ -169,7 +174,7 @@ const events = [
   {
     id: '2',
     title: 'Training',
-    start: new Date(2024, 0, 17),  // Overlaps with Conference A
+    start: new Date(2024, 0, 17), // Overlaps with Conference A
     end: new Date(2024, 0, 22),
     allDay: true,
     color: '#3b82f6',
@@ -183,6 +188,7 @@ const events = [
 ### Default Styles
 
 Multi-day event bars have:
+
 - Left border (4px) for visual emphasis
 - Rounded corners
 - Shadow for depth

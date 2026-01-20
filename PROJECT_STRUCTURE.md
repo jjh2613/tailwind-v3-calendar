@@ -102,6 +102,7 @@ src/
 ### 2. View 독립성
 
 각 View는:
+
 - 독립적으로 import 가능
 - 다른 View에 의존하지 않음
 - 공통 core 로직만 사용
@@ -115,6 +116,7 @@ import { MonthView } from '@tw-calendar/calendar';
 ### 3. Props 기반 제어
 
 모든 View는 제어형 컴포넌트:
+
 - 상태를 외부에서 관리
 - 명시적인 이벤트 핸들러
 - 예측 가능한 동작
@@ -212,9 +214,11 @@ import '@tw-calendar/calendar/styles.css';
 ## Testing Strategy
 
 현재 구현:
+
 - Demo 앱을 통한 수동 테스트
 
 추가 가능:
+
 - Unit tests (Vitest)
 - Component tests (React Testing Library)
 - E2E tests (Playwright)

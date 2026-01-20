@@ -106,13 +106,9 @@ function App() {
     <div>
       {/* Month Header - you control navigation */}
       <div className="flex items-center justify-between mb-4">
-        <button onClick={() => setCurrentDate(subMonths(currentDate, 1))}>
-          Previous
-        </button>
+        <button onClick={() => setCurrentDate(subMonths(currentDate, 1))}>Previous</button>
         <h2>{format(currentDate, 'MMMM yyyy')}</h2>
-        <button onClick={() => setCurrentDate(addMonths(currentDate, 1))}>
-          Next
-        </button>
+        <button onClick={() => setCurrentDate(addMonths(currentDate, 1))}>Next</button>
       </div>
 
       {/* Calendar */}
@@ -144,10 +140,11 @@ import { MonthView } from '@tw-calendar/calendar';
   weekStartsOn={0} // 0 = Sunday (default), 1 = Monday
   showWeekends={true}
   showWeekNumbers={false}
-/>
+/>;
 ```
 
 **Props:**
+
 - `weekStartsOn`: `0` (Sunday) or `1` (Monday) - Configure which day starts the week
 - `showWeekends`: `boolean` - Show/hide weekend columns
 - `showWeekNumbers`: `boolean` - Show/hide week numbers
@@ -169,7 +166,7 @@ import { WeekView } from '@tw-calendar/calendar';
   startHour={8}
   endHour={18}
   slotDuration={30}
-/>
+/>;
 ```
 
 ### DayView
@@ -187,7 +184,7 @@ import { DayView } from '@tw-calendar/calendar';
   startHour={8}
   endHour={18}
   slotDuration={30}
-/>
+/>;
 ```
 
 ### ResourceDayView
@@ -211,7 +208,7 @@ const resources = [
   startHour={8}
   endHour={18}
   slotDuration={30}
-/>
+/>;
 ```
 
 ## Event Format
@@ -268,6 +265,7 @@ const events = [
 ```
 
 Multi-day events will:
+
 - Appear on all days they span
 - Show visual indicators (▶ for start, ◀ for end, ━ for middle days)
 - Be displayed with bold font for better visibility
@@ -366,10 +364,7 @@ const filteredEvents = eventUtils.getEventsInRange(events, {
 import { useCalendarEvents, useDateNavigation } from '@tw-calendar/calendar';
 
 function MyCalendar() {
-  const { currentDate, goToNext, goToPrevious, goToToday } = useDateNavigation(
-    new Date(),
-    'month'
-  );
+  const { currentDate, goToNext, goToPrevious, goToToday } = useDateNavigation(new Date(), 'month');
 
   const { events } = useCalendarEvents(allEvents, dateRange);
 

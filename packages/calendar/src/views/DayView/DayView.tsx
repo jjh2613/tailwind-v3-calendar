@@ -1,11 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { format } from 'date-fns';
 import type { DayViewProps } from '@/types';
-import {
-  getDayDateRange,
-  generateTimeSlots,
-  isDateToday,
-} from '@/core/date/utils';
+import { getDayDateRange, generateTimeSlots, isDateToday } from '@/core/date/utils';
 import { getEventsForDay, getTimedEvents, getAllDayEvents } from '@/core/events/utils';
 import { useCalendarEvents } from '@/hooks/useCalendarEvents';
 import { TimeGrid } from '@/components/TimeGrid';
@@ -53,35 +49,21 @@ export const DayView: React.FC<DayViewProps> = ({
   }, [dateRange, onDateRangeChange]);
 
   return (
-    <div
-      className={cn('tw-calendar tw-calendar-day', className)}
-      style={{ height }}
-    >
+    <div className={cn('tw-calendar tw-calendar-day', className)} style={{ height }}>
       {/* Header */}
       <div className="border-b border-border mb-2 pb-2">
-        <h2 className="text-2xl font-bold">
-          {format(date, 'EEEE, MMMM d, yyyy', { locale })}
-        </h2>
-        {isDateToday(date) && (
-          <p className="text-sm text-muted-foreground">Today</p>
-        )}
+        <h2 className="text-2xl font-bold">{format(date, 'EEEE, MMMM d, yyyy', { locale })}</h2>
+        {isDateToday(date) && <p className="text-sm text-muted-foreground">Today</p>}
       </div>
 
       {/* All-day events slot */}
       {showAllDaySlot && allDayEvents.length > 0 && (
         <div className="border-b border-border mb-4">
           <div className="p-3">
-            <h3 className="text-sm font-medium text-muted-foreground mb-2">
-              All Day
-            </h3>
+            <h3 className="text-sm font-medium text-muted-foreground mb-2">All Day</h3>
             <div className="space-y-1">
               {allDayEvents.map((event) => (
-                <EventItem
-                  key={event.id}
-                  event={event}
-                  onClick={onEventClick}
-                  showTime={false}
-                />
+                <EventItem key={event.id} event={event} onClick={onEventClick} showTime={false} />
               ))}
             </div>
           </div>

@@ -27,10 +27,7 @@ import type { DateRange, TimeSlot } from '@/types';
 /**
  * Get all days to display in a month view (including padding days)
  */
-export function getMonthViewDays(
-  date: Date,
-  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0
-): Date[] {
+export function getMonthViewDays(date: Date, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0): Date[] {
   const monthStart = startOfMonth(date);
   const monthEnd = endOfMonth(date);
   const calendarStart = startOfWeek(monthStart, { weekStartsOn });
@@ -42,10 +39,7 @@ export function getMonthViewDays(
 /**
  * Get days for a week view
  */
-export function getWeekViewDays(
-  date: Date,
-  weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0
-): Date[] {
+export function getWeekViewDays(date: Date, weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6 = 0): Date[] {
   const weekStart = startOfWeek(date, { weekStartsOn });
   const weekEnd = endOfWeek(date, { weekStartsOn });
 
@@ -114,21 +108,14 @@ export function areDatesEqual(date1: Date, date2: Date): boolean {
 /**
  * Format a date for display
  */
-export function formatDate(
-  date: Date,
-  formatStr: string,
-  locale?: Locale
-): string {
+export function formatDate(date: Date, formatStr: string, locale?: Locale): string {
   return format(date, formatStr, { locale });
 }
 
 /**
  * Navigate to the next period
  */
-export function navigateNext(
-  date: Date,
-  view: 'month' | 'week' | 'day'
-): Date {
+export function navigateNext(date: Date, view: 'month' | 'week' | 'day'): Date {
   switch (view) {
     case 'month':
       return addMonths(date, 1);
@@ -142,10 +129,7 @@ export function navigateNext(
 /**
  * Navigate to the previous period
  */
-export function navigatePrevious(
-  date: Date,
-  view: 'month' | 'week' | 'day'
-): Date {
+export function navigatePrevious(date: Date, view: 'month' | 'week' | 'day'): Date {
   switch (view) {
     case 'month':
       return addMonths(date, -1);

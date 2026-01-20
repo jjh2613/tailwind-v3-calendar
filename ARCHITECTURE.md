@@ -9,16 +9,19 @@ Tailwind CSS는 peer dependency로 제공하며, 컴파일된 CSS를 번들에 �
 ### ✅ 장점
 
 1. **중복 제거**
+
    - 사용자 앱이 Tailwind를 사용하는 경우, 클래스가 중복되지 않음
    - `mt-8`, `bg-muted` 등의 공통 클래스가 한 번만 생성됨
    - 번들 크기 최적화
 
 2. **커스터마이징 용이성**
+
    - 사용자가 `tailwind.config.js`에서 직접 테마 수정
    - CSS variables 외에도 Tailwind의 모든 기능 활용 가능
    - 더 세밀한 제어 가능
 
 3. **일관성**
+
    - 사용자 앱의 디자인 시스템과 통합
    - 동일한 Tailwind 설정 공유
    - 일관된 spacing, colors, 등
@@ -31,6 +34,7 @@ Tailwind CSS는 peer dependency로 제공하며, 컴파일된 CSS를 번들에 �
 ### ⚠️ 단점 및 해결책
 
 1. **사용자가 Tailwind 설정 필요**
+
    - 해결: 명확한 문서 제공
    - 해결: 복사 가능한 설정 예제 제공
    - 해결: FAQ에 트러블슈팅 포함
@@ -72,11 +76,13 @@ Tailwind CSS는 peer dependency로 제공하며, 컴파일된 CSS를 번들에 �
 사용자는 다음 단계를 따릅니다:
 
 1. **Tailwind 설치** (이미 있다면 skip)
+
 ```bash
 npm install -D tailwindcss
 ```
 
 2. **Tailwind 설정**
+
 ```js
 // tailwind.config.js
 module.exports = {
@@ -89,6 +95,7 @@ module.exports = {
 ```
 
 3. **스타일 import**
+
 ```tsx
 import '@tw-calendar/calendar/styles';
 ```
@@ -98,10 +105,12 @@ import '@tw-calendar/calendar/styles';
 ### Alternative 1: Pre-compiled CSS (이전 방식)
 
 **장점:**
+
 - 사용자 설정 불필요
 - Tailwind 몰라도 사용 가능
 
 **단점:**
+
 - 클래스 중복 (사용자 앱 + 라이브러리)
 - 커스터마이징 제한적 (CSS variables만)
 - 번들 크기 증가
@@ -110,10 +119,12 @@ import '@tw-calendar/calendar/styles';
 ### Alternative 2: CSS-in-JS
 
 **장점:**
+
 - 완전한 독립성
 - 동적 스타일링
 
 **단점:**
+
 - 런타임 오버헤드
 - 번들 크기 증가
 - SSR 복잡도
@@ -122,10 +133,12 @@ import '@tw-calendar/calendar/styles';
 ### Alternative 3: Unstyled Components
 
 **장점:**
+
 - 최대 유연성
 - 의존성 없음
 
 **단점:**
+
 - 사용자가 모든 스타일 작성
 - 일관성 없음
 - 개발 시간 증가
@@ -135,6 +148,7 @@ import '@tw-calendar/calendar/styles';
 **Peer Dependency 방식이 최선입니다.**
 
 이유:
+
 - Tailwind를 사용하는 현대적인 React 생태계와 일치
 - shadcn, Radix UI, HeadlessUI 등 주요 라이브러리도 비슷한 접근
 - 성능과 DX의 균형
@@ -145,10 +159,12 @@ import '@tw-calendar/calendar/styles';
 필요시 다음을 추가로 제공할 수 있습니다:
 
 1. **Standalone CSS Build**
+
    - Tailwind 없는 사용자를 위한 pre-compiled 버전
    - `@tw-calendar/calendar/dist/standalone.css`
 
 2. **CSS Modules**
+
    - CSS-in-JS 대안
    - Scoped styles
 

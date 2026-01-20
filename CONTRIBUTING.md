@@ -50,12 +50,14 @@ tw-calendar/
 ### Component Guidelines
 
 1. **View Components**:
+
    - Should extend `BaseViewProps`
    - Should use core utilities for logic
    - Should only handle presentation
    - Must be independently importable
 
 2. **Business Logic**:
+
    - Should live in `core/` directory
    - Should be pure functions
    - Should use only date-fns for date operations
@@ -70,6 +72,7 @@ tw-calendar/
 ### Adding a New View
 
 1. Create directory structure:
+
 ```
 src/views/YourView/
 ├── YourView.tsx
@@ -77,6 +80,7 @@ src/views/YourView/
 ```
 
 2. Define props interface:
+
 ```typescript
 export interface YourViewProps extends BaseViewProps {
   // Your specific props
@@ -84,6 +88,7 @@ export interface YourViewProps extends BaseViewProps {
 ```
 
 3. Implement component:
+
 ```tsx
 export const YourView: React.FC<YourViewProps> = (props) => {
   // Use core utilities for logic
@@ -93,6 +98,7 @@ export const YourView: React.FC<YourViewProps> = (props) => {
 ```
 
 4. Export from main index:
+
 ```typescript
 // src/index.ts
 export { YourView } from './views/YourView';
@@ -104,16 +110,19 @@ export type { YourViewProps } from './types';
 Before submitting:
 
 1. Build the library:
+
 ```bash
 pnpm build
 ```
 
 2. Test in the demo app:
+
 ```bash
 pnpm dev
 ```
 
 3. Check for TypeScript errors:
+
 ```bash
 cd packages/calendar
 pnpm type-check

@@ -86,11 +86,7 @@ function App() {
   ];
 
   return (
-    <MonthView
-      date={new Date()}
-      events={events}
-      onEventClick={(event) => console.log(event)}
-    />
+    <MonthView date={new Date()} events={events} onEventClick={(event) => console.log(event)} />
   );
 }
 ```
@@ -150,7 +146,7 @@ const resources = [
   startHour={8}
   endHour={18}
   onEventClick={handleEventClick}
-/>
+/>;
 ```
 
 ## 🛠️ 개발 워크플로우
@@ -194,10 +190,7 @@ pnpm --filter demo dev  # 데모 앱 실행
 ### 커스텀 스타일링
 
 ```tsx
-<MonthView
-  className="my-custom-calendar"
-  {...props}
-/>
+<MonthView className="my-custom-calendar" {...props} />
 ```
 
 CSS:
@@ -214,8 +207,7 @@ CSS:
 import { useDateNavigation } from '@tw-calendar/calendar';
 
 function MyCalendar() {
-  const { currentDate, goToNext, goToPrevious, goToToday } = 
-    useDateNavigation(new Date(), 'month');
+  const { currentDate, goToNext, goToPrevious, goToToday } = useDateNavigation(new Date(), 'month');
 
   return (
     <>
@@ -260,6 +252,7 @@ pnpm build
 ## 📞 도움말
 
 문제가 있으면:
+
 1. Demo 앱의 구현 참고 (`packages/demo/src/App.tsx`)
 2. 타입 정의 확인 (`packages/calendar/src/types/index.ts`)
 3. GitHub Issues 생성

@@ -1,11 +1,7 @@
 import React, { useMemo, useEffect } from 'react';
 import { format } from 'date-fns';
 import type { ResourceDayViewProps } from '@/types';
-import {
-  getDayDateRange,
-  generateTimeSlots,
-  isDateToday,
-} from '@/core/date/utils';
+import { getDayDateRange, generateTimeSlots, isDateToday } from '@/core/date/utils';
 import { getEventsForDay, getTimedEvents, getAllDayEvents } from '@/core/events/utils';
 import { groupEventsByResource } from '@/core/resources/utils';
 import { useCalendarEvents } from '@/hooks/useCalendarEvents';
@@ -51,18 +47,11 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
   }, [dateRange, onDateRangeChange]);
 
   return (
-    <div
-      className={cn('tw-calendar tw-calendar-resource-day', className)}
-      style={{ height }}
-    >
+    <div className={cn('tw-calendar tw-calendar-resource-day', className)} style={{ height }}>
       {/* Header */}
       <div className="border-b border-border mb-2 pb-2">
-        <h2 className="text-2xl font-bold">
-          {format(date, 'EEEE, MMMM d, yyyy', { locale })}
-        </h2>
-        {isDateToday(date) && (
-          <p className="text-sm text-muted-foreground">Today</p>
-        )}
+        <h2 className="text-2xl font-bold">{format(date, 'EEEE, MMMM d, yyyy', { locale })}</h2>
+        {isDateToday(date) && <p className="text-sm text-muted-foreground">Today</p>}
       </div>
 
       {/* Resource columns */}
@@ -71,9 +60,7 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
           {/* Time labels column */}
           <div className="flex-shrink-0 w-16 border-r border-border">
             <div className="border-b border-r border-border p-3 font-medium h-12"></div>
-            {showAllDaySlot && (
-              <div className="border-b border-border h-20"></div>
-            )}
+            {showAllDaySlot && <div className="border-b border-border h-20"></div>}
             {timeSlots.map((slot, index) => (
               <div
                 key={index}
@@ -91,10 +78,7 @@ export const ResourceDayView: React.FC<ResourceDayViewProps> = ({
             const timedEvents = getTimedEvents(resourceEvents);
 
             return (
-              <div
-                key={resource.id}
-                className="flex-1 min-w-[200px] border-r border-border"
-              >
+              <div key={resource.id} className="flex-1 min-w-[200px] border-r border-border">
                 {/* Resource header */}
                 <div className="border-b border-r border-border p-3 font-medium h-12 flex items-center justify-center">
                   {resource.title}

@@ -1,7 +1,15 @@
 import React, { useMemo, useEffect, useState } from 'react';
 import { startOfDay, differenceInCalendarDays, endOfDay, min, max } from 'date-fns';
 import { useMeasure } from 'react-use';
-import type { MonthViewProps, CalendarEvent, DateHeaderProps, AllDayEventBarProps, MoreIndicatorProps, DayCellProps, WeekDayHeaderProps } from '@/types';
+import type {
+  MonthViewProps,
+  CalendarEvent,
+  DateHeaderProps,
+  AllDayEventBarProps,
+  MoreIndicatorProps,
+  DayCellProps,
+  WeekDayHeaderProps,
+} from '@/types';
 import {
   getMonthViewDays,
   getMonthDateRange,
@@ -17,26 +25,26 @@ import { EventItem } from '@/components/EventItem';
 // Hook to detect mobile breakpoint
 const useIsMobile = () => {
   const [isMobile, setIsMobile] = useState(false);
-  
+
   useEffect(() => {
     // Check if window is defined (SSR safety)
     if (typeof window === 'undefined') return;
-    
+
     const mediaQuery = window.matchMedia('(max-width: 768px)');
     setIsMobile(mediaQuery.matches);
-    
+
     const handler = (e: MediaQueryListEvent) => setIsMobile(e.matches);
     mediaQuery.addEventListener('change', handler);
-    
+
     return () => mediaQuery.removeEventListener('change', handler);
   }, []);
-  
+
   return isMobile;
 };
 
 // Default components
 const DefaultWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, isLastCol }) => (
-  <div 
+  <div
     className={cn(
       'text-sm font-medium text-muted-foreground p-2 text-center border-r border-b border-border',
       isLastCol && 'border-r-0'
@@ -46,7 +54,12 @@ const DefaultWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, isLastCol }) 
   </div>
 );
 
-const DefaultDateHeader: React.FC<DateHeaderProps> = ({ date, isToday, isCurrentMonth, onClick }) => (
+const DefaultDateHeader: React.FC<DateHeaderProps> = ({
+  date,
+  isToday,
+  isCurrentMonth,
+  onClick,
+}) => (
   <div
     className={cn(
       'h-8 px-2 py-1 flex items-center justify-end cursor-pointer hover:bg-accent/30 transition-colors border-border',
@@ -66,13 +79,18 @@ const DefaultDateHeader: React.FC<DateHeaderProps> = ({ date, isToday, isCurrent
   </div>
 );
 
-const DefaultAllDayEventBar: React.FC<AllDayEventBarProps> = ({ event, width, endsInWeek, onClick }) => {
+const DefaultAllDayEventBar: React.FC<AllDayEventBarProps> = ({
+  event,
+  width,
+  endsInWeek,
+  onClick,
+}) => {
   const roundedClass = endsInWeek ? 'rounded' : 'rounded-l';
-  
+
   return (
     <div
       className="h-5 flex cursor-pointer overflow-visible relative"
-      style={{ 
+      style={{
         width,
         minWidth: width,
         zIndex: 10,
@@ -97,7 +115,7 @@ const DefaultAllDayEventBar: React.FC<AllDayEventBarProps> = ({ event, width, en
 };
 
 const DefaultMoreIndicator: React.FC<MoreIndicatorProps> = ({ count, onClick }) => (
-  <div 
+  <div
     className="text-xs text-muted-foreground font-medium cursor-pointer hover:bg-accent/30 px-1"
     onClick={onClick}
   >
@@ -105,11 +123,11 @@ const DefaultMoreIndicator: React.FC<MoreIndicatorProps> = ({ count, onClick }) 
   </div>
 );
 
-const DefaultDayCell: React.FC<DayCellProps> = ({ 
-  isToday, 
-  isCurrentMonth, 
-  isLastCol, 
-  children 
+const DefaultDayCell: React.FC<DayCellProps> = ({
+  isToday,
+  isCurrentMonth,
+  isLastCol,
+  children,
 }) => (
   <div
     className={cn(
@@ -143,7 +161,11 @@ interface WeekRowProps {
   MAX_VISIBLE_EVENTS: number;
   DateHeader: React.ComponentType<DateHeaderProps>;
   AllDayEventBar: React.ComponentType<AllDayEventBarProps>;
-  TimedEvent: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void; showTime?: boolean }>;
+  TimedEvent: React.ComponentType<{
+    event: CalendarEvent;
+    onClick?: (event: CalendarEvent) => void;
+    showTime?: boolean;
+  }>;
   MoreIndicator: React.ComponentType<MoreIndicatorProps>;
   DayCell: React.ComponentType<DayCellProps>;
 }
@@ -178,7 +200,7 @@ const WeekRow: React.FC<WeekRowProps> = ({
 
         // Get layouts for events that START on this day
         const dayLayoutsStarting = weekLayouts.filter(
-          layout => layout.startDayIndex === dayIndex
+          (layout) => layout.startDayIndex === dayIndex
         );
 
         // Get timed events
@@ -186,11 +208,14 @@ const WeekRow: React.FC<WeekRowProps> = ({
 
         // Calculate visible events and hidden count
         const visibleAllDayRows = Math.min(totalAllDayRows, MAX_VISIBLE_EVENTS);
-        const visibleLayouts = dayLayoutsStarting.filter(layout => layout.row < visibleAllDayRows);
+        const visibleLayouts = dayLayoutsStarting.filter(
+          (layout) => layout.row < visibleAllDayRows
+        );
         const hiddenAllDayCount = dayLayoutsStarting.length - visibleLayouts.length;
-        
+
         const remainingSlots = MAX_VISIBLE_EVENTS - visibleAllDayRows;
-        const visibleTimedEvents = remainingSlots > 0 ? dayTimedEvents.slice(0, remainingSlots) : [];
+        const visibleTimedEvents =
+          remainingSlots > 0 ? dayTimedEvents.slice(0, remainingSlots) : [];
         const hiddenTimedCount = Math.max(0, dayTimedEvents.length - visibleTimedEvents.length);
         const totalHiddenCount = hiddenAllDayCount + hiddenTimedCount;
 
@@ -203,7 +228,7 @@ const WeekRow: React.FC<WeekRowProps> = ({
               isLastCol={isLastCol}
             >
               {/* Date header */}
-              <DateHeader 
+              <DateHeader
                 date={day}
                 isToday={isToday}
                 isCurrentMonth={isCurrentMonth}
@@ -214,8 +239,8 @@ const WeekRow: React.FC<WeekRowProps> = ({
               <div className="p-1 md:p-2 flex-1 space-y-1 overflow-visible">
                 {/* All-day events - render by row to prevent overlaps */}
                 {Array.from({ length: visibleAllDayRows }, (_, rowIdx) => {
-                  const layoutInRow = visibleLayouts.find(layout => layout.row === rowIdx);
-                  
+                  const layoutInRow = visibleLayouts.find((layout) => layout.row === rowIdx);
+
                   if (!layoutInRow) {
                     // Empty row placeholder
                     return <div key={`empty-${rowIdx}`} className="h-5" />;
@@ -230,7 +255,7 @@ const WeekRow: React.FC<WeekRowProps> = ({
                   // If event continues to next week (줄바꿈 있음): subtract right padding only
                   // If event ends in this week (줄바꿈 없음): subtract both left and right padding
                   const paddingAdjustment = endsInWeek ? basePadding * 2 : basePadding;
-                  const widthPx = cellWidth > 0 ? (span * cellWidth - paddingAdjustment) : 0;
+                  const widthPx = cellWidth > 0 ? span * cellWidth - paddingAdjustment : 0;
                   const width = widthPx > 0 ? `${widthPx}px` : `${span * 100}%`;
 
                   return (
@@ -247,20 +272,12 @@ const WeekRow: React.FC<WeekRowProps> = ({
 
                 {/* Timed events */}
                 {visibleTimedEvents.map((event) => (
-                  <TimedEvent
-                    key={event.id}
-                    event={event}
-                    onClick={onEventClick}
-                    showTime={true}
-                  />
+                  <TimedEvent key={event.id} event={event} onClick={onEventClick} showTime={true} />
                 ))}
 
                 {/* "+X more" indicator */}
                 {totalHiddenCount > 0 && (
-                  <MoreIndicator
-                    count={totalHiddenCount}
-                    onClick={() => onDateClick?.(day)}
-                  />
+                  <MoreIndicator count={totalHiddenCount} onClick={() => onDateClick?.(day)} />
                 )}
               </div>
             </DayCell>
@@ -340,7 +357,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
   // Group timed events by date
   const timedEventsByDate = useMemo(() => {
     const map = new Map<string, typeof timedEvents>();
-    timedEvents.forEach(event => {
+    timedEvents.forEach((event) => {
       const key = startOfDay(event.start).toISOString();
       if (!map.has(key)) {
         map.set(key, []);
@@ -383,12 +400,12 @@ export const MonthView: React.FC<MonthViewProps> = ({
 
     weeks.forEach((week, weekIndex) => {
       // Get all all-day events active in this week
-      const weekEvents = allDayEvents.filter(event =>
-        week.some(day => eventIsActiveOnDay(event, day))
+      const weekEvents = allDayEvents.filter((event) =>
+        week.some((day) => eventIsActiveOnDay(event, day))
       );
 
       // Calculate start/end day indices for each event within this week
-      const eventsWithIndices = weekEvents.map(event => {
+      const eventsWithIndices = weekEvents.map((event) => {
         const eventStart = startOfDay(event.start);
         const eventEnd = endOfDay(event.end);
         const weekStart = startOfDay(week[0]);
@@ -412,7 +429,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
         if (a.startDayIndex !== b.startDayIndex) {
           return a.startDayIndex - b.startDayIndex;
         }
-        return (b.endDayIndex - b.startDayIndex) - (a.endDayIndex - a.startDayIndex);
+        return b.endDayIndex - b.startDayIndex - (a.endDayIndex - a.startDayIndex);
       });
 
       // Assign rows using greedy algorithm
@@ -467,10 +484,7 @@ export const MonthView: React.FC<MonthViewProps> = ({
   const MAX_VISIBLE_EVENTS = 5; // Maximum all-day + timed events to show before "+X more"
 
   return (
-    <div
-      className={cn('tw-calendar tw-calendar-month', className)}
-      style={{ height }}
-    >
+    <div className={cn('tw-calendar tw-calendar-month', className)} style={{ height }}>
       {/* Week day headers */}
       <div className={cn('grid', gridCols)}>
         {weekDays.map((day, index) => (
@@ -490,24 +504,26 @@ export const MonthView: React.FC<MonthViewProps> = ({
           const maxRow = weekLayouts.reduce((max, layout) => Math.max(max, layout.row), -1);
           const totalAllDayRows = maxRow + 1;
 
-          return <WeekRow 
-            key={weekIndex}
-            week={week}
-            weekLayouts={weekLayouts}
-            totalAllDayRows={totalAllDayRows}
-            gridCols={gridCols}
-            date={date}
-            timedEventsByDate={timedEventsByDate}
-            calculateEventSpanInWeek={calculateEventSpanInWeek}
-            onDateClick={onDateClick}
-            onEventClick={onEventClick}
-            MAX_VISIBLE_EVENTS={MAX_VISIBLE_EVENTS}
-            DateHeader={DateHeader}
-            AllDayEventBar={AllDayEventBar}
-            TimedEvent={TimedEvent}
-            MoreIndicator={MoreIndicator}
-            DayCell={DayCell}
-          />;
+          return (
+            <WeekRow
+              key={weekIndex}
+              week={week}
+              weekLayouts={weekLayouts}
+              totalAllDayRows={totalAllDayRows}
+              gridCols={gridCols}
+              date={date}
+              timedEventsByDate={timedEventsByDate}
+              calculateEventSpanInWeek={calculateEventSpanInWeek}
+              onDateClick={onDateClick}
+              onEventClick={onEventClick}
+              MAX_VISIBLE_EVENTS={MAX_VISIBLE_EVENTS}
+              DateHeader={DateHeader}
+              AllDayEventBar={AllDayEventBar}
+              TimedEvent={TimedEvent}
+              MoreIndicator={MoreIndicator}
+              DayCell={DayCell}
+            />
+          );
         })}
       </div>
     </div>

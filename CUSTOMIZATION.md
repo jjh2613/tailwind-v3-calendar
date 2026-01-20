@@ -10,14 +10,14 @@ The MonthView component accepts a `components` prop that allows you to replace d
 
 ### Available Components
 
-| Component | Type | Description |
-|-----------|------|-------------|
-| `WeekDayHeader` | `React.ComponentType<WeekDayHeaderProps>` | Week day header (Mon, Tue, etc.) |
-| `DayCell` | `React.ComponentType<DayCellProps>` | The day cell container (wrapper for the entire day) |
-| `DateHeader` | `React.ComponentType<DateHeaderProps>` | The date header cell (shows the day number) |
-| `AllDayEventBar` | `React.ComponentType<AllDayEventBarProps>` | Multi-day event bar |
-| `TimedEvent` | `React.ComponentType<TimedEventProps>` | Timed event item |
-| `MoreIndicator` | `React.ComponentType<MoreIndicatorProps>` | "+X more" indicator |
+| Component        | Type                                       | Description                                         |
+| ---------------- | ------------------------------------------ | --------------------------------------------------- |
+| `WeekDayHeader`  | `React.ComponentType<WeekDayHeaderProps>`  | Week day header (Mon, Tue, etc.)                    |
+| `DayCell`        | `React.ComponentType<DayCellProps>`        | The day cell container (wrapper for the entire day) |
+| `DateHeader`     | `React.ComponentType<DateHeaderProps>`     | The date header cell (shows the day number)         |
+| `AllDayEventBar` | `React.ComponentType<AllDayEventBarProps>` | Multi-day event bar                                 |
+| `TimedEvent`     | `React.ComponentType<TimedEventProps>`     | Timed event item                                    |
+| `MoreIndicator`  | `React.ComponentType<MoreIndicatorProps>`  | "+X more" indicator                                 |
 
 ## Type Definitions
 
@@ -82,13 +82,9 @@ Customize the week day header (Mon, Tue, Wed, etc.):
 ```tsx
 import { type WeekDayHeaderProps } from '@tw-calendar/calendar';
 
-const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ 
-  day, 
-  dayIndex,
-  isLastCol 
-}) => {
+const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, dayIndex, isLastCol }) => {
   const isWeekend = dayIndex === 0 || dayIndex === 6;
-  
+
   return (
     <div
       className={`
@@ -110,7 +106,7 @@ const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({
   components={{
     WeekDayHeader: CustomWeekDayHeader,
   }}
-/>
+/>;
 ```
 
 ### Custom Day Cell
@@ -120,12 +116,12 @@ Customize the entire day cell container - perfect for changing borders, backgrou
 ```tsx
 import { type DayCellProps } from '@tw-calendar/calendar';
 
-const CustomDayCell: React.FC<DayCellProps> = ({ 
+const CustomDayCell: React.FC<DayCellProps> = ({
   date,
-  isToday, 
-  isCurrentMonth, 
+  isToday,
+  isCurrentMonth,
   isLastCol,
-  children 
+  children,
 }) => {
   return (
     <div
@@ -150,7 +146,7 @@ const CustomDayCell: React.FC<DayCellProps> = ({
   components={{
     DayCell: CustomDayCell,
   }}
-/>
+/>;
 ```
 
 ### Custom Date Header
@@ -158,14 +154,14 @@ const CustomDayCell: React.FC<DayCellProps> = ({
 ```tsx
 import { MonthView, type DateHeaderProps } from '@tw-calendar/calendar';
 
-const CustomDateHeader: React.FC<DateHeaderProps> = ({ 
-  date, 
-  isToday, 
-  isCurrentMonth, 
-  onClick 
+const CustomDateHeader: React.FC<DateHeaderProps> = ({
+  date,
+  isToday,
+  isCurrentMonth,
+  onClick,
 }) => {
   return (
-    <div 
+    <div
       className={`
         h-10 p-2 flex flex-col items-center justify-center cursor-pointer
         ${!isCurrentMonth ? 'opacity-30' : ''}
@@ -186,7 +182,7 @@ const CustomDateHeader: React.FC<DateHeaderProps> = ({
   components={{
     DateHeader: CustomDateHeader,
   }}
-/>
+/>;
 ```
 
 ### Custom All-Day Event Bar
@@ -194,18 +190,18 @@ const CustomDateHeader: React.FC<DateHeaderProps> = ({
 ```tsx
 import { type AllDayEventBarProps } from '@tw-calendar/calendar';
 
-const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({ 
-  event, 
-  width, 
+const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
+  event,
+  width,
   endsInWeek,
-  onClick 
+  onClick,
 }) => {
   const roundedClass = endsInWeek ? 'rounded-lg' : 'rounded-l-lg';
-  
+
   return (
     <div
       className="h-6 flex cursor-pointer overflow-visible relative"
-      style={{ 
+      style={{
         width,
         minWidth: width,
         zIndex: 10,
@@ -221,15 +217,13 @@ const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
           flex items-center gap-2 shadow-sm
           ${roundedClass}
         `}
-        style={{ 
+        style={{
           backgroundColor: event.color || '#3b82f6',
           color: 'white',
         }}
       >
         <span className="truncate">{event.title}</span>
-        {event.description && (
-          <span className="text-[10px] opacity-75">ℹ️</span>
-        )}
+        {event.description && <span className="text-[10px] opacity-75">ℹ️</span>}
       </div>
     </div>
   );
@@ -242,7 +236,7 @@ const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
   components={{
     AllDayEventBar: CustomAllDayEventBar,
   }}
-/>
+/>;
 ```
 
 ### Custom Timed Event
@@ -257,15 +251,11 @@ interface TimedEventProps {
   showTime?: boolean;
 }
 
-const CustomTimedEvent: React.FC<TimedEventProps> = ({ 
-  event, 
-  onClick,
-  showTime = true,
-}) => {
+const CustomTimedEvent: React.FC<TimedEventProps> = ({ event, onClick, showTime = true }) => {
   return (
     <div
       className="px-2 py-1 rounded border-l-4 cursor-pointer hover:shadow-md transition-shadow"
-      style={{ 
+      style={{
         borderColor: event.color || '#3b82f6',
         backgroundColor: event.color ? `${event.color}15` : '#eff6ff',
       }}
@@ -278,9 +268,7 @@ const CustomTimedEvent: React.FC<TimedEventProps> = ({
         {event.title}
       </div>
       {showTime && (
-        <div className="text-[10px] text-gray-500 mt-0.5">
-          {format(event.start, 'h:mm a')}
-        </div>
+        <div className="text-[10px] text-gray-500 mt-0.5">{format(event.start, 'h:mm a')}</div>
       )}
     </div>
   );
@@ -293,7 +281,7 @@ const CustomTimedEvent: React.FC<TimedEventProps> = ({
   components={{
     TimedEvent: CustomTimedEvent,
   }}
-/>
+/>;
 ```
 
 ### Custom More Indicator
@@ -301,10 +289,7 @@ const CustomTimedEvent: React.FC<TimedEventProps> = ({
 ```tsx
 import { type MoreIndicatorProps } from '@tw-calendar/calendar';
 
-const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({ 
-  count, 
-  onClick 
-}) => {
+const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({ count, onClick }) => {
   return (
     <button
       className="w-full mt-1 px-2 py-1 text-xs font-medium text-blue-600 
@@ -326,17 +311,13 @@ const CustomMoreIndicator: React.FC<MoreIndicatorProps> = ({
   components={{
     MoreIndicator: CustomMoreIndicator,
   }}
-/>
+/>;
 ```
 
 ### Complete Custom Example
 
 ```tsx
-import { 
-  MonthView, 
-  type MonthViewComponents,
-  type CalendarEvent,
-} from '@tw-calendar/calendar';
+import { MonthView, type MonthViewComponents, type CalendarEvent } from '@tw-calendar/calendar';
 
 const customComponents: MonthViewComponents = {
   WeekDayHeader: CustomWeekDayHeader,
@@ -350,7 +331,7 @@ const customComponents: MonthViewComponents = {
 function MyCalendar() {
   const [currentDate, setCurrentDate] = useState(new Date());
   const [events, setEvents] = useState<CalendarEvent[]>([]);
-  
+
   const handleEventClick = (event: CalendarEvent) => {
     console.log('Event clicked:', event);
   };
@@ -363,16 +344,14 @@ function MyCalendar() {
     <div>
       {/* External Header - you control this */}
       <div className="flex items-center justify-between mb-4 p-4 bg-white border-b">
-        <button 
+        <button
           onClick={() => setCurrentDate(subMonths(currentDate, 1))}
           className="px-4 py-2 rounded hover:bg-gray-100"
         >
           Previous
         </button>
-        <h2 className="text-2xl font-bold">
-          {format(currentDate, 'MMMM yyyy')}
-        </h2>
-        <button 
+        <h2 className="text-2xl font-bold">{format(currentDate, 'MMMM yyyy')}</h2>
+        <button
           onClick={() => setCurrentDate(addMonths(currentDate, 1))}
           className="px-4 py-2 rounded hover:bg-gray-100"
         >
@@ -430,13 +409,9 @@ You can use CSS variables defined in the library's theme:
 Use props to apply conditional styling:
 
 ```tsx
-const CustomDateHeader: React.FC<DateHeaderProps> = ({ 
-  date, 
-  isToday, 
-  isCurrentMonth 
-}) => {
+const CustomDateHeader: React.FC<DateHeaderProps> = ({ date, isToday, isCurrentMonth }) => {
   return (
-    <div 
+    <div
       className={cn(
         'h-8 p-2',
         isToday && 'bg-primary text-primary-foreground',
@@ -503,7 +478,7 @@ import '@tw-calendar/calendar/styles';
 Import types from the library:
 
 ```tsx
-import type { 
+import type {
   DateHeaderProps,
   AllDayEventBarProps,
   MonthViewComponents,
