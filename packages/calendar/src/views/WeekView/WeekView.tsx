@@ -7,6 +7,7 @@ import type {
   WeekDayHeaderPropsForWeek,
   TimedEventProps,
   TimeLabelProps,
+  AllDayEventBarProps,
 } from '@/types';
 import {
   getWeekViewDays,
@@ -81,6 +82,10 @@ const DefaultTimeLabel: React.FC<TimeLabelProps> = ({ time }) => (
   <div className="border-t border-border min-h-[40px] text-xs text-muted-foreground p-2 text-right">
     {time}
   </div>
+);
+
+const DefaultAllDayEventBar: React.FC<AllDayEventBarProps> = ({ event, onClick, className }) => (
+  <EventItem event={event} onClick={onClick} showTime={false} className={className} />
 );
 
 export const WeekView: React.FC<WeekViewProps> = ({
@@ -216,6 +221,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
 
   // Get component implementations (custom or default)
   const WeekDayHeader = components?.WeekDayHeader || DefaultWeekDayHeader;
+  const AllDayEventBar = components?.AllDayEventBar || DefaultAllDayEventBar;
   const TimedEvent = components?.TimedEvent || DefaultTimedEvent;
   const TimeLabel = components?.TimeLabel || DefaultTimeLabel;
 
@@ -309,30 +315,6 @@ export const WeekView: React.FC<WeekViewProps> = ({
                                 ? fullCellWidth * span - widthAdjust
                                 : 'auto';
 
-                            // Debug logging
-                            console.log('🔍 WeekView Multi-day Event Debug:', {
-                              title: event.title,
-                              eventStart: eventStart.toISOString(),
-                              eventEnd: eventEnd.toISOString(),
-                              weekStart: weekStart.toISOString(),
-                              weekEnd: weekEnd.toISOString(),
-                              span,
-                              startDayIndex,
-                              endDayIndex,
-                              daysLength: days.length,
-                              startsBeforeWeek,
-                              endsAfterWeek,
-                              cellWidth: `${cellWidth}px (content-box)`,
-                              cellPadding: `${cellPadding}px`,
-                              fullCellWidth: `${fullCellWidth}px (border-box)`,
-                              isMobile,
-                              basePadding,
-                              leftMargin: `${leftMargin}px`,
-                              widthAdjust: `${widthAdjust}px`,
-                              widthPx: typeof widthPx === 'number' ? `${widthPx}px` : widthPx,
-                              calculation: `(${fullCellWidth} * ${span}) - ${widthAdjust} = ${widthPx}`,
-                            });
-
                             // Determine rounded corners based on continuity
                             const roundedClass = cn(
                               startsBeforeWeek && endsAfterWeek && 'rounded-none', // Both sides continue
@@ -350,11 +332,13 @@ export const WeekView: React.FC<WeekViewProps> = ({
                                   width: typeof widthPx === 'number' ? `${widthPx}px` : widthPx,
                                 }}
                               >
-                                <EventItem
+                                <AllDayEventBar
                                   event={event}
+                                  span={span}
+                                  endsInWeek={!endsAfterWeek}
+                                  width={typeof widthPx === 'number' ? `${widthPx}px` : widthPx}
                                   onClick={onEventClick}
-                                  showTime={false}
-                                  className={cn('w-full', roundedClass)}
+                                  className={roundedClass}
                                 />
                               </div>
                             );

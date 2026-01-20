@@ -90,6 +90,7 @@ export interface AllDayEventBarProps {
   endsInWeek: boolean;
   width: string;
   onClick?: (event: CalendarEvent) => void;
+  className?: string;
 }
 
 export interface MoreIndicatorProps {
