@@ -203,6 +203,20 @@ export interface DayViewComponents {
   TimeLabel?: React.ComponentType<TimeLabelProps>;
 }
 
+// ResourceDayView component types
+export interface ResourceHeaderProps {
+  resource: CalendarResource;
+  resourceIndex: number;
+  isLastCol: boolean;
+}
+
+export interface ResourceDayViewComponents {
+  ResourceHeader?: React.ComponentType<ResourceHeaderProps>;
+  AllDayEvent?: React.ComponentType<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void }>;
+  TimedEvent?: React.ComponentType<TimedEventProps>;
+  TimeLabel?: React.ComponentType<TimeLabelProps>;
+}
+
 export interface DayViewProps extends BaseViewProps {
   /**
    * Show all day slot
@@ -255,6 +269,11 @@ export interface ResourceDayViewProps extends BaseViewProps {
    * Time slot duration in minutes
    */
   slotDuration?: number;
+
+  /**
+   * Custom components for rendering
+   */
+  components?: ResourceDayViewComponents;
 }
 
 export interface DateRange {

@@ -8,6 +8,7 @@ import {
   type MonthViewComponents,
   type WeekViewComponents,
   type DayViewComponents,
+  type ResourceDayViewComponents,
 } from '@tw-calendar/calendar';
 import '@tw-calendar/calendar/styles';
 import { sampleEvents } from './data/sampleEvents';
@@ -26,6 +27,10 @@ import {
   CustomDayAllDayEvent,
   CustomDayTimedEvent,
   CustomDayTimeLabel,
+  CustomResourceHeader,
+  CustomResourceAllDayEvent,
+  CustomResourceTimedEvent,
+  CustomResourceTimeLabel,
 } from './components/CustomComponents';
 
 type ViewType = 'month' | 'week' | 'day' | 'resource';
@@ -46,6 +51,11 @@ interface CustomizationState {
   useCustomDayAllDayEvent: boolean;
   useCustomDayTimedEvent: boolean;
   useCustomDayTimeLabel: boolean;
+  // ResourceDayView
+  useCustomResourceHeader: boolean;
+  useCustomResourceAllDayEvent: boolean;
+  useCustomResourceTimedEvent: boolean;
+  useCustomResourceTimeLabel: boolean;
 }
 
 function App() {
@@ -70,6 +80,11 @@ function App() {
     useCustomDayAllDayEvent: false,
     useCustomDayTimedEvent: false,
     useCustomDayTimeLabel: false,
+    // ResourceDayView
+    useCustomResourceHeader: false,
+    useCustomResourceAllDayEvent: false,
+    useCustomResourceTimedEvent: false,
+    useCustomResourceTimeLabel: false,
   });
 
   // Build custom components object based on current customizations
@@ -135,6 +150,26 @@ function App() {
     return components;
   }, [customizations]);
 
+  // Build ResourceDayView custom components
+  const resourceDayViewCustomComponents: ResourceDayViewComponents = useMemo(() => {
+    const components: ResourceDayViewComponents = {};
+
+    if (customizations.useCustomResourceHeader) {
+      components.ResourceHeader = CustomResourceHeader;
+    }
+    if (customizations.useCustomResourceAllDayEvent) {
+      components.AllDayEvent = CustomResourceAllDayEvent;
+    }
+    if (customizations.useCustomResourceTimedEvent) {
+      components.TimedEvent = CustomResourceTimedEvent;
+    }
+    if (customizations.useCustomResourceTimeLabel) {
+      components.TimeLabel = CustomResourceTimeLabel;
+    }
+
+    return components;
+  }, [customizations]);
+
   const handleEventClick = (event: CalendarEvent) => {
     alert(`Event clicked: ${event.title}\n${event.description || ''}`);
   };
@@ -167,6 +202,11 @@ function App() {
       useCustomDayAllDayEvent: false,
       useCustomDayTimedEvent: false,
       useCustomDayTimeLabel: false,
+      // ResourceDayView
+      useCustomResourceHeader: false,
+      useCustomResourceAllDayEvent: false,
+      useCustomResourceTimedEvent: false,
+      useCustomResourceTimeLabel: false,
     });
   };
 
@@ -187,6 +227,11 @@ function App() {
       useCustomDayAllDayEvent: true,
       useCustomDayTimedEvent: true,
       useCustomDayTimeLabel: true,
+      // ResourceDayView
+      useCustomResourceHeader: true,
+      useCustomResourceAllDayEvent: true,
+      useCustomResourceTimedEvent: true,
+      useCustomResourceTimeLabel: true,
     });
   };
 
@@ -417,8 +462,46 @@ function App() {
                 </div>
               )}
 
+              {/* ResourceDayView Customizations */}
+              {currentView === 'resource' && (
+                <div className="mb-4">
+                  <h4 className="text-lg font-semibold mb-3 text-gray-800 dark:text-gray-200">
+                    🏢 ResourceDayView Components
+                  </h4>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                    {[
+                      { key: 'useCustomResourceHeader' as const, label: 'Resource Header', icon: '🏷️' },
+                      { key: 'useCustomResourceAllDayEvent' as const, label: 'All Day Event', icon: '📊' },
+                      { key: 'useCustomResourceTimedEvent' as const, label: 'Timed Event', icon: '⏰' },
+                      { key: 'useCustomResourceTimeLabel' as const, label: 'Time Label', icon: '🕐' },
+                    ].map(({ key, label, icon }) => (
+                      <label
+                        key={key}
+                        className={`
+                            flex items-center gap-3 px-4 py-3 rounded-lg cursor-pointer
+                            transition-all duration-200
+                            ${customizations[key]
+                            ? 'bg-orange-100 dark:bg-orange-900 border-2 border-orange-500 shadow-md'
+                            : 'bg-white dark:bg-gray-700 border-2 border-gray-200 dark:border-gray-600 hover:border-orange-300'
+                          }
+                          `}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={customizations[key]}
+                          onChange={() => toggleCustomization(key)}
+                          className="w-5 h-5 rounded cursor-pointer"
+                        />
+                        <span className="text-xl">{icon}</span>
+                        <span className="font-medium text-sm">{label}</span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Show controls only if there are customizations for current view */}
-              {(currentView === 'month' || currentView === 'week' || currentView === 'day') && (
+              {(currentView === 'month' || currentView === 'week' || currentView === 'day' || currentView === 'resource') && (
                 <div className="flex gap-2">
                   <button
                     onClick={enableAllCustomizations}
@@ -454,12 +537,20 @@ function App() {
                             customizations.useCustomAllDayEventBar,
                           ].filter(Boolean).length
                           } / 4`
-                          : `${[
-                            customizations.useCustomDayAllDayEvent,
-                            customizations.useCustomDayTimedEvent,
-                            customizations.useCustomDayTimeLabel,
-                          ].filter(Boolean).length
-                          } / 3`}
+                          : currentView === 'day'
+                            ? `${[
+                              customizations.useCustomDayAllDayEvent,
+                              customizations.useCustomDayTimedEvent,
+                              customizations.useCustomDayTimeLabel,
+                            ].filter(Boolean).length
+                            } / 3`
+                            : `${[
+                              customizations.useCustomResourceHeader,
+                              customizations.useCustomResourceAllDayEvent,
+                              customizations.useCustomResourceTimedEvent,
+                              customizations.useCustomResourceTimeLabel,
+                            ].filter(Boolean).length
+                            } / 4`}
                     </span>
                   </div>
                 </div>
@@ -589,6 +680,7 @@ function App() {
               startHour={8}
               endHour={18}
               slotDuration={30}
+              components={resourceDayViewCustomComponents}
             />
           )}
         </div>

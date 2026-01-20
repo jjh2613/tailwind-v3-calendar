@@ -30,6 +30,8 @@ export type {
   TimedEventProps,
   TimeLabelProps,
   DayViewComponents,
+  ResourceDayViewComponents,
+  ResourceHeaderProps,
 } from './types';
 
 // Hooks

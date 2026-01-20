@@ -10,6 +10,7 @@ import type {
   WeekDayHeaderPropsForWeek,
   TimedEventProps,
   TimeLabelProps,
+  ResourceHeaderProps,
 } from '@tw-calendar/calendar';
 
 // Helper function for conditional classes
@@ -27,10 +28,9 @@ export const CustomWeekDayHeader: React.FC<WeekDayHeaderProps> = ({ day, dayInde
         text-center py-3 font-bold text-sm uppercase tracking-wider
         border-r border-b transition-colors
         ${isLastCol ? 'border-r-0' : ''}
-        ${
-          isWeekend
-            ? 'bg-gradient-to-br from-blue-50 to-purple-50 text-blue-700'
-            : 'bg-gray-50 text-gray-700'
+        ${isWeekend
+          ? 'bg-gradient-to-br from-blue-50 to-purple-50 text-blue-700'
+          : 'bg-gray-50 text-gray-700'
         }
       `}
     >
@@ -75,10 +75,9 @@ export const CustomDateHeader: React.FC<DateHeaderProps> = ({
         h-12 px-3 py-2 flex flex-col items-center justify-center
         cursor-pointer transition-all duration-200
         ${!isCurrentMonth ? 'text-gray-400 border-gray-200' : 'text-gray-900 border-gray-300'}
-        ${
-          isToday
-            ? 'bg-gradient-to-br from-blue-500 to-purple-500 text-white border-transparent'
-            : 'hover:bg-blue-50'
+        ${isToday
+          ? 'bg-gradient-to-br from-blue-500 to-purple-500 text-white border-transparent'
+          : 'hover:bg-blue-50'
         }
       `}
       onClick={onClick}
@@ -119,9 +118,8 @@ export const CustomAllDayEventBar: React.FC<AllDayEventBarProps> = ({
           ${roundedClass}
         `}
         style={{
-          background: `linear-gradient(135deg, ${event.color || '#3b82f6'} 0%, ${
-            event.color || '#3b82f6'
-          }dd 100%)`,
+          background: `linear-gradient(135deg, ${event.color || '#3b82f6'} 0%, ${event.color || '#3b82f6'
+            }dd 100%)`,
           color: 'white',
         }}
       >
@@ -197,10 +195,9 @@ export const CustomWeekViewDayHeader: React.FC<WeekDayHeaderPropsForWeek> = ({
       className={`
         flex-1 text-center p-3 border-r border-border
         ${isLastCol ? 'border-r-0' : ''}
-        ${
-          isToday
-            ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
-            : 'bg-gradient-to-br from-gray-50 to-gray-100'
+        ${isToday
+          ? 'bg-gradient-to-br from-blue-500 to-purple-600 text-white'
+          : 'bg-gradient-to-br from-gray-50 to-gray-100'
         }
       `}
     >
@@ -348,5 +345,106 @@ export const CustomDayTimedEvent: React.FC<TimedEventProps> = ({ event, onClick,
 export const CustomDayTimeLabel: React.FC<TimeLabelProps> = ({ time }) => (
   <div className="border-t border-border min-h-[40px] text-xs font-bold text-purple-600 dark:text-purple-400 p-2 text-right">
     {time}
+  </div>
+);
+
+// ============================================
+// ResourceDayView Custom Components
+// ============================================
+
+// Custom Resource Header - Gradient style with icon
+export const CustomResourceHeader: React.FC<ResourceHeaderProps> = ({ resource, isLastCol }) => (
+  <div
+    className={cn(
+      'flex-1 min-w-[200px] p-4 text-center border-r border-border',
+      'bg-gradient-to-br from-indigo-50 to-purple-50 dark:from-indigo-950 dark:to-purple-950',
+      isLastCol && 'border-r-0'
+    )}
+  >
+    <div className="text-lg font-bold bg-gradient-to-r from-indigo-600 to-purple-600 bg-clip-text text-transparent">
+      {resource.title}
+    </div>
+    {resource.subtitle && (
+      <div className="text-xs text-muted-foreground mt-1">{resource.subtitle}</div>
+    )}
+  </div>
+);
+
+// Custom All Day Event for ResourceDayView - Compact card style
+export const CustomResourceAllDayEvent: React.FC<{ event: CalendarEvent; onClick?: (event: CalendarEvent) => void }> = ({
+  event,
+  onClick,
+}) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClick?.(event);
+  };
+
+  const style: React.CSSProperties = {
+    backgroundColor: event.backgroundColor || event.color || '#3b82f6',
+    borderColor: event.borderColor || event.color || '#2563eb',
+    color: event.textColor || '#ffffff',
+  };
+
+  return (
+    <div
+      className="px-2 py-1 rounded-md cursor-pointer transition-all duration-200 hover:scale-105 hover:shadow-md border-l-2"
+      style={style}
+      onClick={handleClick}
+    >
+      <div className="text-xs font-medium truncate">{event.title}</div>
+    </div>
+  );
+};
+
+// Custom Timed Event for ResourceDayView - Same as DayView
+export const CustomResourceTimedEvent: React.FC<TimedEventProps> = ({ event, onClick, height }) => {
+  const handleClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onClick?.(event);
+  };
+
+  const style: React.CSSProperties = {
+    backgroundColor: event.backgroundColor || event.color || '#3b82f6',
+    borderLeftColor: event.borderColor || event.color || '#2563eb',
+    color: event.textColor || '#ffffff',
+  };
+
+  const useVerticalLayout = height !== undefined && height >= 40;
+
+  return (
+    <div
+      className={cn(
+        'rounded-lg px-2 py-1 text-xs cursor-pointer transition-all duration-200 hover:scale-[1.02] hover:shadow-md',
+        'border-l-4',
+        useVerticalLayout
+          ? 'flex flex-col justify-start gap-0.5 h-full'
+          : 'h-5 flex items-center truncate',
+        'overflow-hidden',
+      )}
+      style={style}
+      onClick={handleClick}
+      title={event.title}
+    >
+      {useVerticalLayout && (
+        <span className="font-semibold text-[0.6rem] opacity-80">
+          {format(event.start, 'HH:mm')} - {format(event.end, 'HH:mm')}
+        </span>
+      )}
+      <span className={cn('font-medium', useVerticalLayout ? 'line-clamp-2' : 'truncate')}>
+        {event.title}
+      </span>
+    </div>
+  );
+};
+
+// Custom Time Label for ResourceDayView - Highlighted style
+export const CustomResourceTimeLabel: React.FC<TimeLabelProps> = ({ time }) => (
+  <div className="border-t border-border min-h-[40px] flex items-center justify-center">
+    {time && (
+      <div className="bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold px-2 py-0.5 rounded-full">
+        {time}
+      </div>
+    )}
   </div>
 );
